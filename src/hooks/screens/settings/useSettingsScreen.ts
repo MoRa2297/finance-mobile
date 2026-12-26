@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { authService } from '@/services';
 import { useAuthStore, useUIStore } from '@/stores';
+import { ROUTES } from '@/config/constants';
 import { theme } from '@/config/theme';
 import { SettingsList } from '@/types';
 import { useLanguage } from '@hooks/screens/settings/useLanguage';
@@ -81,6 +82,11 @@ export const useSettingsScreen = () => {
             title: t('menuBankCards'),
             iconName: 'credit-card-outline',
             navigationScreen: '/(auth)/bank-cards',
+          },
+          {
+            title: t('menuRecurringRules'),
+            iconName: 'sync-outline',
+            navigationScreen: ROUTES.RECURRING_RULES,
           },
         ],
       },

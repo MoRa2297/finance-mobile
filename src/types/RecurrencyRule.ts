@@ -1,12 +1,15 @@
 import { Frequency } from './Frequency';
 import { BankAccount } from './BankAccount';
+import { BankCard } from './BankCard';
+import { Category } from './Category';
+import type { TransactionType } from './Transaction';
 
 export type RecurringRule = {
   id: number;
   amount: number;
   description: string;
   note: string;
-  type: 'INCOME' | 'EXPENSE' | 'TRANSFER';
+  type: TransactionType;
   frequency: Frequency;
   isActive: boolean;
   startDate: string;
@@ -21,4 +24,10 @@ export type RecurringRule = {
   toAccountId: number | null;
   fromAccount: BankAccount | null;
   toAccount: BankAccount | null;
+};
+
+export type RecurringRuleWithRelations = RecurringRule & {
+  category: Category | null;
+  bankAccount: Pick<BankAccount, 'id' | 'name'> | null;
+  card: Pick<BankCard, 'id' | 'name'> | null;
 };

@@ -1,0 +1,68 @@
+{
+  "headerTitle": "Recurring",
+  "tabs": {
+    "active": "Active",
+    "paused": "Paused"
+  },
+  "ended": "Ended",
+  "missing": {
+    "account": "Account deleted",
+    "category": "Category deleted"
+  },
+  "empty": {
+    "title": "No recurring items",
+    "activeSubtitle": "To create one, add a transaction and turn on \"Recurring\".",
+    "pausedSubtitle": "Paused items appear here."
+  },
+  "rulesBeyondLimitNotice": "You see the {{shown}} newest items, out of {{total}}.",
+  "optionsLabel": "Actions for {{description}}",
+  "options": {
+    "pause": "Pause",
+    "resume": "Resume"
+  },
+  "deleteConfirmation": {
+    "title": "Delete “{{description}}”?",
+    "subtitle": "It will not create more transactions. The ones already created stay.",
+    "failed": "The recurring item was not deleted. {{advice}}"
+  },
+  "updateFailure": {
+    "failed": {
+      "title": "The recurring item was not updated"
+    },
+    "notFound": {
+      "title": "This recurring item no longer exists",
+      "subtitle": "It was already deleted."
+    }
+  },
+  "closeAlert": "Got it",
+  "outdatedList": {
+    "title": "The list is not up to date"
+  },
+  "form": {
+    "amount": "Amount, in euros",
+    "description": "Description",
+    "category": "Category",
+    "endDate": "End date",
+    "note": "Note",
+    "readOnly": {
+      "title": "These cannot be changed",
+      "type": "Type",
+      "transfer": "Transfer",
+      "startDate": "Start",
+      "account": "Account",
+      "card": "Card",
+      "noCard": "None",
+      "fromAccount": "From account",
+      "toAccount": "To account"
+    },
+    "errors": {
+      "description": "Enter a description.",
+      "category": "Choose a category.",
+      "endDate": "The end date cannot be before the start."
+    },
+    "notSaved": "The recurring item was not saved",
+    "updateFailure": {
+      "notFound": "The recurring item or its category no longer exists. Choose another category, or go back to the list."
+    }
+  }
+}

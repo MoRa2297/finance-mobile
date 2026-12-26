@@ -37,7 +37,7 @@ export const LoadStatus: FC<ILoadStatusProps> = ({ state, onRetry }) => {
     <EmptyData
       iconName="alert-circle-outline"
       title={t('common:loadError.title')}
-      subtitle={t('common:loadError.subtitle')}
+      subtitle={t('common:checkConnection')}
       action={{ label: t('common:retry'), onPress: onRetry }}
     />
   );

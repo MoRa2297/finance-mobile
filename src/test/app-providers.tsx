@@ -7,7 +7,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { retry: false },
+    // As in the app, a screen that opens again shows the data it already has.
+    queries: { retry: false, staleTime: Infinity },
     // `clear()` does not stop the timer of a finished mutation.
     mutations: { gcTime: Infinity },
   },

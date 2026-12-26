@@ -2,6 +2,7 @@ import React, { useCallback, ReactNode, FC } from 'react';
 import { StyleSheet, View, Pressable, ViewStyle } from 'react-native';
 import { Text } from '@ui-kitten/components';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 import { CustomAvatar } from '@/components/common';
 import { theme } from '@/config/theme';
@@ -43,6 +44,7 @@ export const Header: FC<IHeaderProps> = ({
   right = { type: 'none' },
   style,
 }) => {
+  const { t } = useTranslation();
   const router = useRouter();
 
   const handleBack = useCallback(() => {
@@ -57,16 +59,21 @@ export const Header: FC<IHeaderProps> = ({
     switch (left.type) {
       case 'back':
         return left.variant === 'text' ? (
-          <Pressable onPress={handleBack} hitSlop={8}>
+          <Pressable
+            onPress={handleBack}
+            hitSlop={8}
+            accessibilityRole="button">
             <Text category="p1" style={styles.backText}>
-              {left.text || 'Back'}
+              {left.text || t('common:back')}
             </Text>
           </Pressable>
         ) : (
           <Pressable
             onPress={handleBack}
             style={styles.backIconButton}
-            hitSlop={8}>
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t('common:back')}>
             <Icon
               name="arrow-ios-back-outline"
               color={theme.colors.basic100}

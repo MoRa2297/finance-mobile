@@ -6,7 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { useAuthStore } from '@/stores';
 import { authService } from '@/services';
-import { getYearRange, parseDateToDisplay } from '@/utils';
+import { getYearRange, parseDateToDisplay, toIsoDate } from '@/utils';
 
 export interface ProfileFormValues {
   name: string;
@@ -22,11 +22,6 @@ const validationSchema = Yup.object({
   surname: Yup.string().trim().required(),
   birthDate: Yup.string().required(),
 });
-
-const parseDateToISO = (displayDate: string): string => {
-  const [day, month, year] = displayDate.split('-');
-  return new Date(`${year}-${month}-${day}`).toISOString();
-};
 
 export const useProfileScreen = () => {
   const user = useAuthStore(state => state.user);
@@ -47,7 +42,7 @@ export const useProfileScreen = () => {
       const updatedUser = await authService.updateProfile({
         name: values.name,
         surname: values.surname,
-        birthDate: parseDateToISO(values.birthDate),
+        birthDate: toIsoDate(values.birthDate),
       });
       updateUser(updatedUser);
     },

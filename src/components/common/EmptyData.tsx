@@ -66,26 +66,28 @@ export const EmptyData: React.FC<EmptyDataProps> = ({
     accessibilityLabel ?? (subtitle ? `${title}. ${subtitle}` : title);
 
   return (
-    <View
-      style={[styles.container, variantStyle, style]}
-      accessible
-      accessibilityRole="summary"
-      accessibilityLabel={a11yLabel}>
-      {iconName && (
-        <View style={styles.iconWrapper}>
-          <Icon name={iconName} size={iconSize} color={iconColor} />
-        </View>
-      )}
+    <View style={[styles.container, variantStyle, style]}>
+      <View
+        style={styles.message}
+        accessible
+        accessibilityRole="summary"
+        accessibilityLabel={a11yLabel}>
+        {iconName && (
+          <View style={styles.iconWrapper}>
+            <Icon name={iconName} size={iconSize} color={iconColor} />
+          </View>
+        )}
 
-      <Text category="h6" style={styles.title}>
-        {title}
-      </Text>
-
-      {subtitle && (
-        <Text category="p2" style={styles.subtitle}>
-          {subtitle}
+        <Text category="h6" style={styles.title}>
+          {title}
         </Text>
-      )}
+
+        {subtitle && (
+          <Text category="p2" style={styles.subtitle}>
+            {subtitle}
+          </Text>
+        )}
+      </View>
 
       {action && (
         <View style={styles.actionWrapper}>
@@ -120,6 +122,12 @@ const styles = StyleSheet.create({
   fullscreen: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: theme.colors.primaryBK,
+  },
+  message: {
+    // The texts take their maximum width from this box, so it must be wide.
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    gap: 12,
   },
   iconWrapper: {
     marginBottom: 4,

@@ -13,6 +13,7 @@ import {
 import { useActionSheetStyles } from '@/hooks';
 import { useUIStore } from '@/stores';
 import { Transaction, TransactionFilters } from '@/types';
+import { DISPLAY_DATE_FORMAT } from '@/utils';
 import { MonthItem } from '@components/screens/home';
 import { groupByDate } from '@components/screens/expenses/ExpensesList/ExpensesList.helpers';
 
@@ -57,8 +58,8 @@ export const useBankCardDetailScreen = () => {
   const dateRange = useMemo(() => {
     if (!selectedDate) return { start: '', end: '' };
     return {
-      start: dayjs(selectedDate).startOf('month').format('DD-MM-YYYY'),
-      end: dayjs(selectedDate).endOf('month').format('DD-MM-YYYY'),
+      start: dayjs(selectedDate).startOf('month').format(DISPLAY_DATE_FORMAT),
+      end: dayjs(selectedDate).endOf('month').format(DISPLAY_DATE_FORMAT),
     };
   }, [selectedDate]);
 

@@ -1,30 +1,72 @@
 import apiClient from './api-client';
-import { Frequency } from '@/types';
+import { MAX_PAGE_SIZE } from '@/config/constants';
+import { Frequency, RecurringRuleWithRelations } from '@/types';
 
-export type RecurringType = 'INCOME' | 'EXPENSE' | 'TRANSFER';
+type TReadOnlyRuleField =
+  | 'type'
+  | 'startDate'
+  | 'dayOfMonth'
+  | 'dayOfWeek'
+  | 'bankAccountId'
+  | 'cardAccountId'
+  | 'fromAccountId'
+  | 'toAccountId';
 
-export interface UpdateRecurringRulePayload {
+export type UpdateRecurringRulePayload = {
   description?: string;
   amount?: number;
-  type?: RecurringType;
   frequency?: Frequency;
-  startDate?: string;
   endDate?: string;
   note?: string;
   isActive?: boolean;
   categoryId?: number;
-  bankAccountId?: number;
-  cardAccountId?: number;
-  fromAccountId?: number;
-  toAccountId?: number;
+} & Partial<Record<TReadOnlyRuleField, never>>;
+
+interface IRecurringRulesResponse {
+  data: RecurringRuleWithRelations[];
+  meta: { total: number };
+}
+
+interface IRecurringRuleList {
+  rules: RecurringRuleWithRelations[];
+  total: number;
 }
 
 const recurringService = {
+  getRecurringRules: async (
+    { isActive }: { isActive: boolean },
+    signal?: AbortSignal,
+  ): Promise<IRecurringRuleList> => {
+    const { data } = await apiClient.get<IRecurringRulesResponse>(
+      '/recurring',
+      {
+        params: { isActive, limit: MAX_PAGE_SIZE },
+        signal,
+      },
+    );
+    return { rules: data.data, total: data.meta.total };
+  },
+
+  getRecurringRule: async (
+    id: number,
+    signal?: AbortSignal,
+  ): Promise<RecurringRuleWithRelations> => {
+    const { data } = await apiClient.get<RecurringRuleWithRelations>(
+      `/recurring/${id}`,
+      { signal },
+    );
+    return data;
+  },
+
   updateRecurringRule: async (
     id: number,
     payload: UpdateRecurringRulePayload,
   ): Promise<void> => {
     await apiClient.put(`/recurring/${id}`, payload);
+  },
+
+  deleteRecurringRule: async (id: number): Promise<void> => {
+    await apiClient.delete(`/recurring/${id}`);
   },
 };
 

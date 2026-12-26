@@ -1,15 +1,19 @@
 {
   "retry": "Retry",
+  "checkConnection": "Check your connection, then try again.",
+  "tryLater": "Try again later.",
   "loadError": {
-    "title": "The data did not load",
-    "subtitle": "Check your connection, then try again."
+    "title": "The data did not load"
   },
   "notFound": {
     "title": "This item no longer exists",
-    "subtitle": "It was deleted. Go back and refresh the list."
+    "subtitle": "It was deleted. Go back to the list."
   },
   "welcome": "Welcome",
   "continue": "Continue",
+  "back": "Back",
+  "save": "Save",
+  "done": "Done",
   "confirm": "Confirm",
   "send": "Send",
   "support": "Support",

@@ -1,15 +1,14 @@
 import { Transaction } from '@/types';
-import { theme } from '@/config/theme';
+import {
+  getTransactionIcon,
+  TRANSACTION_TYPE_LOOKS,
+} from '@/utils/transaction-type-look';
 
 export interface ExpenseCardData {
   categoryName?: string;
-  categoryIconName?: string;
-  categoryColor?: string;
   accountName?: string;
   isRecurrent: boolean;
   isTransfer: boolean;
-  isIncome: boolean;
-  isExpense: boolean;
   transferFromAccount?: string;
   transferToAccount?: string;
   amountColor: string;
@@ -22,34 +21,21 @@ export const getExpenseCardData = (
   transaction: Transaction,
 ): ExpenseCardData => {
   const isTransfer = transaction.type === 'TRANSFER';
-  const isIncome = transaction.type === 'INCOME';
-  const isExpense = transaction.type === 'EXPENSE';
+  const { amountColor, amountPrefix } =
+    TRANSACTION_TYPE_LOOKS[transaction.type];
+  const { iconName, backgroundColor } = getTransactionIcon(transaction);
 
   return {
     categoryName: transaction.category?.name,
-    categoryIconName: transaction.category?.categoryIcon?.iconName,
-    categoryColor: transaction.category?.categoryColor?.hexCode,
     accountName: transaction.bankAccount?.name ?? transaction.card?.name,
     isRecurrent: transaction.recurrent,
     isTransfer,
-    isIncome,
-    isExpense,
     transferFromAccount: transaction.transferDetail?.fromAccount?.name,
     transferToAccount: transaction.transferDetail?.toAccount?.name,
-    // Amount styling
-    amountColor: isIncome
-      ? theme.colors.green
-      : isExpense
-        ? theme.colors.red
-        : theme.colors.textHint,
-    amountPrefix: isIncome ? '+' : isExpense ? '-' : '',
-    // Icon
-    iconName: isTransfer
-      ? 'swap-outline'
-      : (transaction.category?.categoryIcon?.iconName ?? 'cube-outline'),
-    iconBackgroundColor: isTransfer
-      ? theme.colors.primary
-      : (transaction.category?.categoryColor?.hexCode ?? theme.colors.primary),
+    amountColor,
+    amountPrefix,
+    iconName,
+    iconBackgroundColor: backgroundColor,
   };
 };
 

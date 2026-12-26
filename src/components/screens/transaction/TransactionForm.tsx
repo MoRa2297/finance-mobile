@@ -86,7 +86,7 @@ export const TransactionForm: FC<TransactionFormProps> = ({
             <DateInputField
               value={formik.values.date}
               iconName="calendar-outline"
-              placeholder={t('transactionPage:datePlaceholder')}
+              placeholder={t('common:selectDate')}
               onPress={handleOpenDatePicker}
             />
 

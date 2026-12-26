@@ -1,15 +1,19 @@
 {
   "retry": "Riprova",
+  "checkConnection": "Controlla la connessione, poi riprova.",
+  "tryLater": "Riprova più tardi.",
   "loadError": {
-    "title": "Dati non caricati",
-    "subtitle": "Controlla la connessione, poi riprova."
+    "title": "Dati non caricati"
   },
   "notFound": {
     "title": "Questo elemento non esiste più",
-    "subtitle": "È stato eliminato. Torna indietro e aggiorna la lista."
+    "subtitle": "È stato eliminato. Torna alla lista."
   },
   "welcome": "Benvenuto",
   "continue": "Continua",
+  "back": "Indietro",
+  "save": "Salva",
+  "done": "Fatto",
   "confirm": "Conferma",
   "send": "Invia",
   "support": "Supporto",

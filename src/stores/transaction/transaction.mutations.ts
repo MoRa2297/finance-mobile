@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import transactionService from '@/services/transaction.service';
 import { transactionKeys } from './transaction.keys';
+import { recurringKeys } from '@/stores/recurring/recurring.keys';
 import {
   CreateTransactionPayload,
   CreateTransferPayload,
@@ -20,6 +21,7 @@ export const useCreateTransaction = () => {
       transactionService.createTransaction(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: recurringKeys.lists() });
     },
   });
 };
@@ -37,6 +39,7 @@ export const useCreateTransfer = () => {
       // A transfer creates two transactions server-side — local cache update
       // is not reliable here, so a targeted refetch is the correct approach
       queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: recurringKeys.lists() });
     },
   });
 };

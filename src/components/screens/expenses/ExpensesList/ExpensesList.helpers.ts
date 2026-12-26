@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 
 import { Transaction } from '@/types';
-import { parseDateToDisplay } from '@/utils';
+import { DISPLAY_DATE_FORMAT, parseDateToDisplay } from '@/utils';
 
 export interface TransactionSection {
   title: string;
@@ -32,8 +32,8 @@ export const groupByDate = (
 
   // Sort by date descending
   return Object.values(grouped).sort((a, b) => {
-    const dateA = dayjs(a.title, 'DD-MM-YYYY');
-    const dateB = dayjs(b.title, 'DD-MM-YYYY');
+    const dateA = dayjs(a.title, DISPLAY_DATE_FORMAT);
+    const dateB = dayjs(b.title, DISPLAY_DATE_FORMAT);
     return dateB.valueOf() - dateA.valueOf();
   });
 };

@@ -5,6 +5,7 @@ import {
   useUpdateTransaction,
   useUpdateTransfer,
 } from '@/stores/transaction/transaction.mutations';
+import { toIsoDate } from '@/utils';
 import { parseAmount } from '@/utils/amount';
 import { isCreateableType } from '@/utils/transaction.utils';
 import {
@@ -30,11 +31,6 @@ interface UseTransactionMutationsProps {
   transactionId: number | null;
   existingTransaction?: Transaction | null;
 }
-
-const parseDate = (dateStr: string): string => {
-  const [day, month, year] = dateStr.split('-');
-  return new Date(`${year}-${month}-${day}`).toISOString();
-};
 
 export const useTransactionMutations = ({
   formType,
@@ -70,7 +66,7 @@ export const useTransactionMutations = ({
   }) => {
     const details = {
       amount: parseAmount(values.money),
-      date: parseDate(values.date),
+      date: toIsoDate(values.date),
       description: values.description.trim(),
       note: values.note,
     };
@@ -78,7 +74,7 @@ export const useTransactionMutations = ({
       recurrent: values.recurrence.recurrent,
       frequency: values.recurrence.frequency ?? undefined,
       recurrenceEndDate: values.recurrence.endDate
-        ? parseDate(values.recurrence.endDate)
+        ? toIsoDate(values.recurrence.endDate)
         : undefined,
     };
 

@@ -1,4 +1,4 @@
-import { amountSchema, parseAmount, toAmountText } from './amount';
+import { amountSchema, formatEuro, parseAmount, toAmountText } from './amount';
 
 describe('parseAmount', () => {
   it.each([
@@ -21,6 +21,15 @@ describe('parseAmount', () => {
 describe('toAmountText', () => {
   it('rounds a saved amount to a text that the form accepts', () => {
     expect(toAmountText(33.3333)).toBe('33.33');
+  });
+});
+
+describe('formatEuro', () => {
+  it.each([
+    [750, '750,00 €'],
+    [33.3333, '33,33 €'],
+  ])('writes %d with a comma and two decimals', (amount, expectedText) => {
+    expect(formatEuro(amount)).toBe(expectedText);
   });
 });
 

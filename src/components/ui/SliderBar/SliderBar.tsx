@@ -44,7 +44,9 @@ export const SliderBar: FC<ISliderBarProps> = ({
           <Pressable
             key={tab.value}
             style={[styles.tab, isSelected && styles.tabSelected]}
-            onPress={() => handleTabPress(tab.value)}>
+            onPress={() => handleTabPress(tab.value)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: isSelected }}>
             <Text
               category="s2"
               style={[styles.tabText, isSelected && styles.tabTextSelected]}>

@@ -1,0 +1,68 @@
+{
+  "headerTitle": "Ricorrenti",
+  "tabs": {
+    "active": "Attive",
+    "paused": "In pausa"
+  },
+  "ended": "Terminata",
+  "missing": {
+    "account": "Conto eliminato",
+    "category": "Categoria eliminata"
+  },
+  "empty": {
+    "title": "Nessuna ricorrenza",
+    "activeSubtitle": "Per crearne una, aggiungi un movimento e accendi \"Ricorrente\".",
+    "pausedSubtitle": "Qui trovi le ricorrenze in pausa."
+  },
+  "rulesBeyondLimitNotice": "Vedi le {{shown}} ricorrenze più recenti, su {{total}}.",
+  "optionsLabel": "Azioni per {{description}}",
+  "options": {
+    "pause": "Metti in pausa",
+    "resume": "Riattiva"
+  },
+  "deleteConfirmation": {
+    "title": "Eliminare “{{description}}”?",
+    "subtitle": "Non creerà più movimenti. Quelli già creati restano.",
+    "failed": "La ricorrenza non è stata eliminata. {{advice}}"
+  },
+  "updateFailure": {
+    "failed": {
+      "title": "Ricorrenza non aggiornata"
+    },
+    "notFound": {
+      "title": "Questa ricorrenza non esiste più",
+      "subtitle": "È già stata eliminata."
+    }
+  },
+  "closeAlert": "Capito",
+  "outdatedList": {
+    "title": "Lista non aggiornata"
+  },
+  "form": {
+    "amount": "Importo, in euro",
+    "description": "Descrizione",
+    "category": "Categoria",
+    "endDate": "Data di fine",
+    "note": "Nota",
+    "readOnly": {
+      "title": "Non si possono cambiare",
+      "type": "Tipo",
+      "transfer": "Trasferimento",
+      "startDate": "Inizio",
+      "account": "Conto",
+      "card": "Carta",
+      "noCard": "Nessuna",
+      "fromAccount": "Dal conto",
+      "toAccount": "Al conto"
+    },
+    "errors": {
+      "description": "Scrivi una descrizione.",
+      "category": "Scegli una categoria.",
+      "endDate": "La data di fine non può venire prima dell'inizio."
+    },
+    "notSaved": "Ricorrenza non salvata",
+    "updateFailure": {
+      "notFound": "La ricorrenza o la sua categoria non esiste più. Scegli un'altra categoria, o torna alla lista."
+    }
+  }
+}

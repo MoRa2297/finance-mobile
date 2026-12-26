@@ -34,5 +34,6 @@ export type {
 
 export { TransactionFormTypes } from './Transaction';
 export type { User } from './User';
+export type { RecurringRuleWithRelations } from './RecurrencyRule';
 export type { Frequency } from './Frequency';
 export { FrequencyTypes } from './Frequency';

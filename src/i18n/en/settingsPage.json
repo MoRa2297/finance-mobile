@@ -2,6 +2,7 @@
   "menuCategories": "Categories",
   "menuBankAccounts": "Bank accounts",
   "menuBankCards": "Cards",
+  "menuRecurringRules": "Recurring",
   "logOut": "Log Out",
   "deleteAccount": "Delete account",
   "deleteAccountModalTitle": "Account deletion",

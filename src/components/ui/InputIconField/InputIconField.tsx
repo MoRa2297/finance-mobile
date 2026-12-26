@@ -41,6 +41,7 @@ export const InputIconField: FC<IInputIconFieldProps> = ({
         style={styles.input}
         value={value}
         placeholder={placeholder}
+        accessibilityLabel={placeholder}
         placeholderTextColor={theme.colors.textHint}
         onChangeText={onChange}
         onBlur={onBlur}
