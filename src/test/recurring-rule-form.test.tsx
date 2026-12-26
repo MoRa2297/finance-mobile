@@ -107,6 +107,20 @@ describe('the form of a recurring rule', () => {
     expect(screen.queryByText('Save')).toBeNull();
   });
 
+  it('takes a rule deleted elsewhere out of the list after "Cancel"', async () => {
+    serveRules([RENT, GYM]);
+    openScreenAt(LIST_URL);
+    await screen.findByText('Rent');
+    serveRules([GYM]);
+
+    await pressRule('Rent');
+    await screen.findByText('This item no longer exists');
+    fireEvent.press(screen.getByText('Cancel'));
+
+    expect(await screen.findByText('Gym')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText('Rent')).toBeNull());
+  });
+
   it('offers a retry when the rule does not load', async () => {
     serveRules([RENT], () => {
       throw new FakeApiFailure(500);

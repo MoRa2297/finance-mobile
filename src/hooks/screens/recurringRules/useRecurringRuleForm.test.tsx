@@ -100,7 +100,7 @@ describe('useRecurringRuleForm, on a save', () => {
     await writeDescription(form, 'Savings');
     await pressSave(form);
 
-    await waitFor(() => expect(getWrites(requests)).toHaveLength(1));
+    await waitFor(() => expect(mockGoBack).toHaveBeenCalledTimes(1));
     expect(getWrites(requests)[0].body).toEqual({
       amount: 50,
       description: 'Savings',
@@ -164,7 +164,8 @@ describe('useRecurringRuleForm, on a save', () => {
     await writeDescription(form, 'New rent');
     await pressSave(form);
 
-    await waitFor(() => expect(getWrites(requests)).toHaveLength(1));
+    await waitFor(() => expect(mockGoBack).toHaveBeenCalledTimes(1));
+    expect(getWrites(requests)).toHaveLength(1);
   });
 
   it('closes, and sends nothing, without a change', async () => {

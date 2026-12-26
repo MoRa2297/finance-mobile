@@ -6,7 +6,7 @@
   },
   "notFound": {
     "title": "Questo elemento non esiste più",
-    "subtitle": "È stato eliminato. Torna indietro e aggiorna la lista."
+    "subtitle": "È stato eliminato. Torna alla lista."
   },
   "welcome": "Benvenuto",
   "continue": "Continua",

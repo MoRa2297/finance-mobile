@@ -6,7 +6,7 @@
   },
   "notFound": {
     "title": "This item no longer exists",
-    "subtitle": "It was deleted. Go back and refresh the list."
+    "subtitle": "It was deleted. Go back to the list."
   },
   "welcome": "Welcome",
   "continue": "Continue",
