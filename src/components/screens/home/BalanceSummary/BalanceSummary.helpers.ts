@@ -1,9 +1,6 @@
-// components/screens/home/calculateBalance.ts
-import dayjs, { Dayjs } from 'dayjs';
-import isBetween from 'dayjs/plugin/isBetween';
+import type { Dayjs } from 'dayjs';
 import { BankAccount, Transaction } from '@/types';
-
-dayjs.extend(isBetween);
+import { calculateBalance } from '@/utils/balance';
 
 export interface BalanceData {
   totalIncome: number;
@@ -21,18 +18,13 @@ export const filterTransactionsByMonth = (
   transactions: Transaction[],
   selectedDate: Dayjs | null,
 ): Transaction[] => {
-  if (!transactions?.length) return [];
   if (!selectedDate) return transactions;
 
-  const startDate = selectedDate.startOf('month');
-  const endDate = selectedDate.endOf('month');
-
-  return transactions.filter(t =>
-    dayjs(t.date).isBetween(startDate, endDate, null, '[]'),
-  );
+  const month = selectedDate.format('YYYY-MM');
+  return transactions.filter(({ date }) => date.startsWith(month));
 };
 
-export const calculateBalance = (
+export const buildBalanceSummary = (
   allTransactions: Transaction[],
   monthTransactions: Transaction[],
   bankAccounts: BankAccount[],
@@ -49,26 +41,11 @@ export const calculateBalance = (
     .filter(t => t.type === 'EXPENSE')
     .reduce((sum, t) => sum + t.amount, 0);
 
-  // Residue = startingBalance + all income ever - all expenses ever
-  // up to end of selected month
-  const relevantTransactions = selectedDate
-    ? allTransactions.filter(t =>
-        dayjs(t.date).isBefore(selectedDate.endOf('month').add(1, 'day')),
-      )
-    : allTransactions;
-
-  const startingBalance = bankAccounts.reduce(
-    (sum, a) => sum + a.startingBalance,
-    0,
-  );
-  const allIncome = relevantTransactions
-    .filter(t => t.type === 'INCOME')
-    .reduce((sum, t) => sum + t.amount, 0);
-  const allExpense = relevantTransactions
-    .filter(t => t.type === 'EXPENSE')
-    .reduce((sum, t) => sum + t.amount, 0);
-
-  const totalResidue = startingBalance + allIncome - allExpense;
+  const totalResidue = calculateBalance({
+    accounts: bankAccounts,
+    transactions: allTransactions,
+    upToMonth: selectedDate,
+  });
 
   return { totalIncome, totalExpense, totalResidue };
 };

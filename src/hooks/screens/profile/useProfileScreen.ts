@@ -6,7 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { useAuthStore } from '@/stores';
 import { authService } from '@/services';
-import { parseDateToDisplay } from '@/utils';
+import { getYearRange, parseDateToDisplay } from '@/utils';
 
 export interface ProfileFormValues {
   name: string;
@@ -94,7 +94,12 @@ export const useProfileScreen = () => {
       : ['1', '1', '2000'];
 
     const result = await SheetManager.show('date-picker-sheet', {
-      payload: { day, month, year },
+      payload: {
+        day,
+        month,
+        year,
+        years: getYearRange({ yearsBack: 120, yearsAhead: 0 }),
+      },
     });
 
     if (result) {

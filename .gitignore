@@ -42,3 +42,6 @@ yarn-error.*
 /package-lock.json
 /.idea/prettier.xml
 .idea/
+
+# tests
+coverage/

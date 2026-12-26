@@ -13,6 +13,9 @@ import { useCards } from '@/stores/card/card.queries';
 import { useTransaction } from '@/stores/transaction/transaction.queries';
 import { TransactionFormTypes } from '@/types';
 import { RecurrenceValues } from '@components/ui/RecurrenceSelector/RecurrenceSelector';
+import { getYearRange, parseDateToDisplay } from '@/utils';
+import { amountSchema, toAmountText } from '@/utils/amount';
+import { getLoadState, refetchMissing } from '@/utils/load-state';
 import { buildRecurrenceFromTransaction } from './helpers';
 
 import { useTransactionType } from './useTransactionType';
@@ -44,10 +47,18 @@ export const useTransactionForm = () => {
 
   // ─── Server data ─────────────────────────────────────────────────────────────
 
-  const { data: bankAccounts = [] } = useBankAccounts();
-  const { data: cards = [] } = useCards();
-  const { data: existingTransaction } = useTransaction(id ? Number(id) : null);
-  const isEditing = !!existingTransaction;
+  const transactionId = id ? Number(id) : null;
+  const isEditing = transactionId !== null;
+
+  const bankAccountsQuery = useBankAccounts();
+  const cardsQuery = useCards();
+  const transactionQuery = useTransaction(transactionId);
+  const { data: bankAccounts } = bankAccountsQuery;
+  const { data: cards } = cardsQuery;
+  const { data: existingTransaction } = transactionQuery;
+
+  const editQueries = [transactionQuery, bankAccountsQuery, cardsQuery];
+  const loadState = isEditing ? getLoadState(editQueries) : 'ready';
 
   // ─── Sub-hooks ───────────────────────────────────────────────────────────────
 
@@ -78,6 +89,7 @@ export const useTransactionForm = () => {
   const { submit, isPending } = useTransactionMutations({
     formType,
     selection,
+    transactionId,
     existingTransaction,
   });
 
@@ -86,10 +98,10 @@ export const useTransactionForm = () => {
   const validationSchema = useMemo(
     () =>
       Yup.object({
-        money: Yup.number()
-          .typeError(t('transactionPage:errors.moneyRequired'))
-          .moreThan(0, t('transactionPage:errors.moneyRequired'))
-          .required(t('transactionPage:errors.moneyRequired')),
+        money: amountSchema({
+          required: t('transactionPage:errors.moneyRequired'),
+          invalid: t('validation:amount'),
+        }).moreThan(0, t('transactionPage:errors.moneyRequired')),
         description: Yup.string()
           .trim()
           .required(t('transactionPage:errors.descriptionRequired')),
@@ -100,11 +112,13 @@ export const useTransactionForm = () => {
 
   const initialValues: TransactionFormValues = useMemo(
     () => ({
-      money: existingTransaction?.amount?.toString() ?? '',
+      money: existingTransaction
+        ? toAmountText(existingTransaction.amount)
+        : '',
       description: existingTransaction?.description ?? '',
       note: existingTransaction?.note ?? '',
       date: existingTransaction?.date
-        ? dayjs(existingTransaction.date).format(DATE_FORMAT)
+        ? parseDateToDisplay(existingTransaction.date)
         : dayjs().format(DATE_FORMAT),
       recurrence: existingTransaction
         ? buildRecurrenceFromTransaction(existingTransaction)
@@ -129,6 +143,7 @@ export const useTransactionForm = () => {
         day: String(prevDate.date()),
         month: String(prevDate.month() + 1),
         year: String(prevDate.year()),
+        years: getYearRange({ yearsBack: 10, yearsAhead: 1 }),
       },
     });
     if (result) {
@@ -154,6 +169,8 @@ export const useTransactionForm = () => {
     formik.handleSubmit();
   }, [formik, validateSelections]);
 
+  const handleRetryLoad = () => refetchMissing(editQueries);
+
   const handleCancel = useCallback(() => router.back(), [router]);
 
   // ─── Derived ─────────────────────────────────────────────────────────────────
@@ -174,12 +191,14 @@ export const useTransactionForm = () => {
     formTypeLabel,
     selection,
     isEditing,
+    loadState,
     isSubmitting: isPending || formik.isSubmitting,
     alertVisible,
     firstError,
     setAlertVisible,
     handleSubmit,
     handleCancel,
+    handleRetryLoad,
     handleOpenTypeSelector,
     handleOpenDatePicker,
     handleOpenCategorySheet,

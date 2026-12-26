@@ -1,8 +1,19 @@
-export const parseDateToDisplay = (date: string | Date): string => {
-  const d = new Date(date);
-  return [
-    d.getDate().toString().padStart(2, '0'),
-    (d.getMonth() + 1).toString().padStart(2, '0'),
-    d.getFullYear(),
-  ].join('-');
+// The API saves a calendar day as midnight UTC, so the day is read in UTC.
+export const parseDateToDisplay = (date: string | Date): string =>
+  new Date(date).toISOString().slice(0, 10).split('-').reverse().join('-');
+
+export interface IYearRange {
+  from: number;
+  to: number;
+}
+
+export const getYearRange = ({
+  yearsBack,
+  yearsAhead,
+}: {
+  yearsBack: number;
+  yearsAhead: number;
+}): IYearRange => {
+  const currentYear = new Date().getFullYear();
+  return { from: currentYear - yearsBack, to: currentYear + yearsAhead };
 };

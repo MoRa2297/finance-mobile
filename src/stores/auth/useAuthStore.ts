@@ -9,6 +9,7 @@ import {
   AUTH_INITIAL_STATE,
   AUTH_STORAGE_KEY,
 } from '@stores/auth/auth.constants';
+import { useSessionReadStore } from '@stores/auth/useSessionReadStore';
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -23,6 +24,7 @@ export const useAuthStore = create<AuthState>()(
             password,
           );
           const { token: _, ...cleanUser } = user;
+          queryClient.clear();
           set({
             user: cleanUser,
             token: accessToken,
@@ -43,6 +45,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           const { accessToken, user } = await authService.register(payload);
           const { token: _, ...cleanUser } = user;
+          queryClient.clear();
           set({
             user: cleanUser,
             token: accessToken,
@@ -84,6 +87,9 @@ export const useAuthStore = create<AuthState>()(
         token: state.token,
         isAuthenticated: state.isAuthenticated,
       }),
+      // zustand calls this also when the read fails. `onFinishHydration` does not.
+      onRehydrateStorage: () => () =>
+        useSessionReadStore.setState({ isSessionRead: true }),
     },
   ),
 );

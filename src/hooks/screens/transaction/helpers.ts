@@ -1,5 +1,5 @@
 import { Transaction } from '@/types';
-import dayjs from 'dayjs';
+import { parseDateToDisplay } from '@/utils';
 import { RecurrenceValues } from '@components/ui/RecurrenceSelector/RecurrenceSelector';
 
 export const DATE_FORMAT = 'DD-MM-YYYY';
@@ -10,6 +10,6 @@ export const buildRecurrenceFromTransaction = (
   recurrent: transaction.recurrent,
   frequency: transaction.recurringRule?.frequency ?? null,
   endDate: transaction.recurringRule?.endDate
-    ? dayjs(transaction.recurringRule.endDate).format(DATE_FORMAT)
+    ? parseDateToDisplay(transaction.recurringRule.endDate)
     : null,
 });

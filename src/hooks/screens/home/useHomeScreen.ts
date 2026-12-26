@@ -4,8 +4,9 @@ import dayjs from 'dayjs';
 import { useAuthStore, useUIStore } from '@/stores';
 import { useBankAccounts } from '@/stores/bank-account/bank-account.queries';
 import { useTransactions } from '@/stores/transaction/transaction.queries';
-import { calculateBalance } from '@components/screens/home';
+import { buildBalanceSummary } from '@components/screens/home';
 import { TransactionFilters } from '@/types';
+import { getLoadState, refetchMissing } from '@/utils/load-state';
 
 const CURRENT_MONTH = dayjs();
 
@@ -21,19 +22,28 @@ export const useHomeScreen = () => {
 
   // ─── Queries ─────────────────────────────────────────────────────────────────
 
-  const { data: bankAccounts = [] } = useBankAccounts();
+  const bankAccountsQuery = useBankAccounts();
+  const allTransactionsQuery = useTransactions({});
+  const monthTransactionsQuery = useTransactions(MONTH_FILTERS);
+  const { data: bankAccounts = [] } = bankAccountsQuery;
+  const { data: allTransactionData } = allTransactionsQuery;
+  const { data: monthTransactionData } = monthTransactionsQuery;
 
-  const { data: allTransactionData } = useTransactions({});
+  const balanceQueries = [
+    bankAccountsQuery,
+    allTransactionsQuery,
+    monthTransactionsQuery,
+  ];
+  const loadState = getLoadState(balanceQueries);
+
   const allTransactions = allTransactionData?.transactions ?? [];
-
-  const { data: monthTransactionData } = useTransactions(MONTH_FILTERS);
   const monthTransactions = monthTransactionData?.transactions ?? [];
 
   // ─── Derived ─────────────────────────────────────────────────────────────────
 
   const balance = useMemo(
     () =>
-      calculateBalance(
+      buildBalanceSummary(
         allTransactions,
         monthTransactions,
         bankAccounts,
@@ -48,9 +58,13 @@ export const useHomeScreen = () => {
     setMoneyIsVisible();
   }, [setMoneyIsVisible]);
 
+  const handleRetryLoad = () => refetchMissing(balanceQueries);
+
   return {
     user,
     balance,
+    loadState,
+    handleRetryLoad,
     moneyIsVisible,
     handleToggleMoneyVisibility,
   };

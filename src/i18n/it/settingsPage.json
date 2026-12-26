@@ -7,6 +7,7 @@
   "deleteAccountModalTitle": "Eliminazione  account",
   "deleteAccountModalSubTitle": "Sei sicuro di volere eliminare definitivamente il tuo account?",
   "deleteAccountPrimaryButtonTitle": "Si",
+  "deleteAccountError": "Il tuo account non è stato eliminato. Riprova più tardi.",
   "deleteAccountSecondaryButtonTitle": "No",
   "charts": "Grafici",
   "profile": "Profilo",

@@ -19,6 +19,7 @@ import {
   SCREEN_HEIGHT,
   YEARS_NUMBER,
 } from '@/config/constants';
+import { buildYearOptions } from './DatePickerSheet.helpers';
 
 const SHEET_HEIGHT = SCREEN_HEIGHT / 2.5;
 
@@ -32,6 +33,10 @@ export const DatePickerSheet: React.FC<SheetProps<'date-picker-sheet'>> = ({
   const [day, setDay] = useState(payload?.day || DAYS_NUMBER[0].name);
   const [month, setMonth] = useState(payload?.month || MONTH_NUMBER[0].name);
   const [year, setYear] = useState(payload?.year || YEARS_NUMBER[0].name);
+
+  const yearOptions = payload
+    ? buildYearOptions(payload.years, Number(payload.year))
+    : YEARS_NUMBER.map(item => item.name);
 
   const handleConfirm = () => {
     SheetManager.hide(sheetId, {
@@ -97,11 +102,11 @@ export const DatePickerSheet: React.FC<SheetProps<'date-picker-sheet'>> = ({
             onValueChange={setYear}
             style={styles.picker}
             itemStyle={styles.pickerItem}>
-            {YEARS_NUMBER.map(item => (
+            {yearOptions.map(yearOption => (
               <Picker.Item
-                key={item.id}
-                label={item.name}
-                value={item.name}
+                key={yearOption}
+                label={yearOption}
+                value={yearOption}
                 color={theme.colors.basic100}
               />
             ))}

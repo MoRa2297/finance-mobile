@@ -5,12 +5,19 @@ import { theme } from '@/config/theme';
 import { ScreenContainer } from '@components/ui/ScreenContainer';
 import { TopRoundedContainer } from '@components/ui/TopRoundedContainer';
 import { Header } from '@components/ui/Header';
+import { LoadStatus } from '@components/common';
 import { BalanceSummary } from '@components/screens/home';
 import { useHomeScreen } from '@hooks/screens/home';
 
 export default function HomeScreen() {
-  const { user, balance, moneyIsVisible, handleToggleMoneyVisibility } =
-    useHomeScreen();
+  const {
+    user,
+    balance,
+    loadState,
+    moneyIsVisible,
+    handleRetryLoad,
+    handleToggleMoneyVisibility,
+  } = useHomeScreen();
 
   return (
     <ScreenContainer
@@ -30,7 +37,11 @@ export default function HomeScreen() {
             onToggle: handleToggleMoneyVisibility,
           }}
         />
-        <BalanceSummary balance={balance} moneyIsVisible={moneyIsVisible} />
+        {loadState === 'ready' ? (
+          <BalanceSummary balance={balance} moneyIsVisible={moneyIsVisible} />
+        ) : (
+          <LoadStatus state={loadState} onRetry={handleRetryLoad} />
+        )}
       </TopRoundedContainer>
 
       {/* TODO: Add transactions list, charts, etc. */}

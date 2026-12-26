@@ -2,15 +2,18 @@ import { useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import { useActionSheet } from '@expo/react-native-action-sheet';
 import { useTranslation } from 'react-i18next';
-import dayjs, { Dayjs } from 'dayjs';
+import { Dayjs } from 'dayjs';
 
 import { useBankAccounts } from '@/stores/bank-account/bank-account.queries';
 import { useDeleteBankAccount } from '@/stores/bank-account/bank-account.mutations';
 import { useTransactions } from '@/stores/transaction/transaction.queries';
 import { useActionSheetStyles } from '@/hooks';
 import { useUIStore } from '@/stores';
-import { BankAccount, TransactionFilters } from '@/types';
+import { BankAccount } from '@/types';
+import { calculateBalance } from '@/utils/balance';
+import { getLoadState, refetchMissing } from '@/utils/load-state';
 import { MonthItem } from '@components/screens/home';
+import { filterTransactionsByMonth } from '@components/screens/home/BalanceSummary/BalanceSummary.helpers';
 
 export const useBankAccountsScreen = () => {
   const { t } = useTranslation(['bankAccountPage', 'common']);
@@ -25,52 +28,33 @@ export const useBankAccountsScreen = () => {
     null,
   );
 
-  const { data: bankAccounts = [], isLoading } = useBankAccounts();
+  const bankAccountsQuery = useBankAccounts();
+  const { data: bankAccounts = [] } = bankAccountsQuery;
   const { mutateAsync: deleteBankAccount } = useDeleteBankAccount();
 
-  const { data: allTransactionData } = useTransactions({});
+  const allTransactionsQuery = useTransactions({});
+  const { data: allTransactionData } = allTransactionsQuery;
   const allTransactions = allTransactionData?.transactions ?? [];
 
-  const monthFilters: TransactionFilters = useMemo(
-    () => ({
-      ...(selectedDate && {
-        month: selectedDate.month() + 1,
-        year: selectedDate.year(),
+  const balanceQueries = [bankAccountsQuery, allTransactionsQuery];
+  const loadState = getLoadState(balanceQueries);
+
+  const totResidue = useMemo(
+    () =>
+      calculateBalance({
+        accounts: bankAccounts,
+        transactions: allTransactions,
+        upToMonth: selectedDate,
       }),
-    }),
-    [selectedDate],
+    [bankAccounts, allTransactions, selectedDate],
   );
-
-  const { data: monthTransactionData } = useTransactions(monthFilters);
-  const monthTransactions = monthTransactionData?.transactions ?? [];
-
-  const totResidue = useMemo(() => {
-    const startingBalances = bankAccounts.reduce(
-      (sum, a) => sum + a.startingBalance,
-      0,
-    );
-    const relevantTransactions = selectedDate
-      ? allTransactions.filter(t =>
-          dayjs(t.date).isBefore(selectedDate.endOf('month').add(1, 'day')),
-        )
-      : allTransactions;
-
-    const totalIncome = relevantTransactions
-      .filter(t => t.type === 'INCOME')
-      .reduce((sum, t) => sum + t.amount, 0);
-    const totalExpense = relevantTransactions
-      .filter(t => t.type === 'EXPENSE')
-      .reduce((sum, t) => sum + t.amount, 0);
-
-    return startingBalances + totalIncome - totalExpense;
-  }, [bankAccounts, allTransactions, selectedDate]);
 
   const totSpent = useMemo(
     () =>
-      monthTransactions
+      filterTransactionsByMonth(allTransactions, selectedDate)
         .filter(t => t.type === 'EXPENSE')
         .reduce((sum, t) => sum + t.amount, 0),
-    [monthTransactions],
+    [allTransactions, selectedDate],
   );
 
   const keyExtractor = useCallback(
@@ -82,6 +66,8 @@ export const useBankAccountsScreen = () => {
     () => ({ paddingBottom: bottomTabHeight }),
     [bottomTabHeight],
   );
+
+  const handleRetryLoad = () => refetchMissing(balanceQueries);
 
   const handleSelectMonth = useCallback((month: MonthItem) => {
     setSelectedDate(month.date);
@@ -155,12 +141,13 @@ export const useBankAccountsScreen = () => {
   return {
     bankAccounts,
     allTransactions,
-    isLoading,
+    loadState,
     totSpent,
     totResidue,
     alertVisible,
     keyExtractor,
     listContentStyle,
+    handleRetryLoad,
     handleSelectMonth,
     handleAccountPress,
     handleOptionsPress,

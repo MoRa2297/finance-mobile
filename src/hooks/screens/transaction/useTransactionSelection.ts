@@ -20,8 +20,8 @@ interface UseTransactionSelectionProps {
   formType: TransactionFormTypes;
   isEditing: boolean;
   existingTransaction?: Transaction | null;
-  bankAccounts: BankAccount[];
-  cards: BankCard[];
+  bankAccounts: BankAccount[] | undefined;
+  cards: BankCard[] | undefined;
   onError: (error: string | null) => void;
   onShowAlert: () => void;
 }
@@ -48,21 +48,21 @@ export const useTransactionSelection = ({
 
   // Populate selection from existing transaction (edit mode)
   useEffect(() => {
-    if (!existingTransaction) return;
+    if (!existingTransaction || !bankAccounts || !cards) return;
 
+    // Both rows of a transfer open the same form: its accounts come from the
+    // transfer, not from the row.
+    const transferDetail = existingTransaction.transferDetail;
+    const bankAccountId =
+      transferDetail?.fromAccountId ?? existingTransaction.bankAccountId;
     const bankAccount =
-      bankAccounts.find(ba => ba.id === existingTransaction.bankAccountId) ??
-      null;
+      bankAccounts.find(ba => ba.id === bankAccountId) ?? null;
     const card =
-      cards.find(c => c.id === existingTransaction.cardAccountId) ?? null;
+      cards.find(c => c.id === existingTransaction.cardAccountId) ??
+      existingTransaction.card;
     const category = existingTransaction.category ?? null;
     const toAccount =
-      existingTransaction.type === TransactionFormTypes.TRANSFER &&
-      existingTransaction.transferDetail
-        ? (bankAccounts.find(
-            ba => ba.id === existingTransaction.transferDetail?.toAccountId,
-          ) ?? null)
-        : null;
+      bankAccounts.find(ba => ba.id === transferDetail?.toAccountId) ?? null;
 
     setSelection({ bankAccount, card, category, toAccount });
   }, [existingTransaction, bankAccounts, cards]);

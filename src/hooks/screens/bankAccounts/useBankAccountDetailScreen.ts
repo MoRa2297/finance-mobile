@@ -2,12 +2,14 @@ import { useState, useCallback, useMemo } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useActionSheet } from '@expo/react-native-action-sheet';
 import { useTranslation } from 'react-i18next';
-import dayjs, { Dayjs } from 'dayjs';
+import { Dayjs } from 'dayjs';
 
 import { useBankAccount } from '@/stores/bank-account/bank-account.queries';
 import { useTransactions } from '@/stores/transaction/transaction.queries';
 import { useActionSheetStyles } from '@/hooks';
 import { TransactionFilters } from '@/types';
+import { calculateBalance } from '@/utils/balance';
+import { getLoadState, refetchMissing } from '@/utils/load-state';
 import { MonthItem } from '@components/screens/home';
 import { groupByDate } from '@components/screens/expenses/ExpensesList/ExpensesList.helpers';
 
@@ -22,9 +24,8 @@ export const useBankAccountDetailScreen = () => {
 
   // ─── Queries ─────────────────────────────────────────────────────────────────
 
-  const { data: bankAccount, isLoading } = useBankAccount(
-    id ? Number(id) : null,
-  );
+  const bankAccountQuery = useBankAccount(id ? Number(id) : null);
+  const { data: bankAccount } = bankAccountQuery;
 
   // All transactions for this account ever — used for balance calculation
   const allAccountFilters: TransactionFilters = useMemo(
@@ -32,7 +33,8 @@ export const useBankAccountDetailScreen = () => {
     [id],
   );
 
-  const { data: allTransactionData } = useTransactions(allAccountFilters);
+  const allTransactionsQuery = useTransactions(allAccountFilters);
+  const { data: allTransactionData } = allTransactionsQuery;
   const allTransactions = allTransactionData?.transactions ?? [];
 
   // Filtered by month — used for sections list and stats
@@ -47,8 +49,16 @@ export const useBankAccountDetailScreen = () => {
     [id, selectedDate],
   );
 
-  const { data: monthTransactionData } = useTransactions(monthFilters);
+  const monthTransactionsQuery = useTransactions(monthFilters);
+  const { data: monthTransactionData } = monthTransactionsQuery;
   const monthTransactions = monthTransactionData?.transactions ?? [];
+
+  const balanceQueries = [
+    bankAccountQuery,
+    allTransactionsQuery,
+    monthTransactionsQuery,
+  ];
+  const loadState = getLoadState(balanceQueries);
 
   // ─── Derived ─────────────────────────────────────────────────────────────────
 
@@ -56,22 +66,15 @@ export const useBankAccountDetailScreen = () => {
   const bankAccountType = bankAccount?.bankAccountType ?? null;
 
   // Real balance up to end of selected month (or all time if no month selected)
-  const currentBalance = useMemo(() => {
-    const relevantTransactions = selectedDate
-      ? allTransactions.filter(t =>
-          dayjs(t.date).isBefore(selectedDate.endOf('month').add(1, 'day')),
-        )
-      : allTransactions;
-
-    const income = relevantTransactions
-      .filter(t => t.type === 'INCOME')
-      .reduce((sum, t) => sum + t.amount, 0);
-    const expense = relevantTransactions
-      .filter(t => t.type === 'EXPENSE')
-      .reduce((sum, t) => sum + t.amount, 0);
-
-    return (bankAccount?.startingBalance ?? 0) + income - expense;
-  }, [bankAccount, allTransactions, selectedDate]);
+  const currentBalance = useMemo(
+    () =>
+      calculateBalance({
+        accounts: bankAccount ? [bankAccount] : [],
+        transactions: allTransactions,
+        upToMonth: selectedDate,
+      }),
+    [bankAccount, allTransactions, selectedDate],
+  );
 
   // Stats based on selected month transactions
   const stats = useMemo(() => {
@@ -110,6 +113,8 @@ export const useBankAccountDetailScreen = () => {
 
   // ─── Handlers ────────────────────────────────────────────────────────────────
 
+  const handleRetryLoad = () => refetchMissing(balanceQueries);
+
   const handleSelectMonth = useCallback((month: MonthItem) => {
     setSelectedDate(month.date);
   }, []);
@@ -135,8 +140,8 @@ export const useBankAccountDetailScreen = () => {
     stats,
     sections,
     formattedValues,
-    isLoading,
-    isNotFound: !isLoading && !bankAccount,
+    loadState,
+    handleRetryLoad,
     handleSelectMonth,
     handleSettingsPress,
   };

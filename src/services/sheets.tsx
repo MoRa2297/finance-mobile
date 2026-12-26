@@ -28,6 +28,7 @@ import {
 } from '@components/sheets/SelectCardSheet/SelectCardSheet';
 import { SelectFrequencySheet } from '@components/sheets/SelectFrequencySheet/SelectFrequencySheet';
 import { LanguageCode } from '@/config';
+import type { IYearRange } from '@/utils';
 import { LanguageSheet } from '@components/sheets/LanguageSheet/LanguageSheet';
 
 registerSheet('color-sheet', ColorSheet);
@@ -80,7 +81,12 @@ declare module 'react-native-actions-sheet' {
       returnValue: { item: PickerItem };
     }>;
     'date-picker-sheet': SheetDefinition<{
-      payload: { day: string; month: string; year: string };
+      payload: {
+        day: string;
+        month: string;
+        year: string;
+        years: IYearRange;
+      };
       returnValue: { day: string; month: string; year: string };
     }>;
     'transaction-detail-sheet': SheetDefinition<{

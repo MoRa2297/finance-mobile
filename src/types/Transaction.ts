@@ -68,11 +68,21 @@ export type CreateTransferPayload = {
   recurrent?: boolean;
   frequency?: Frequency;
   recurrenceEndDate?: string;
-  cardAccountId?: number;
-  categoryId?: number;
 };
 
-export type UpdateTransactionPayload = Partial<CreateTransactionPayload>;
+type RecurrenceField = 'recurrent' | 'frequency' | 'recurrenceEndDate';
+
+type WithoutRecurrence<TPayload> = Omit<TPayload, RecurrenceField> &
+  Partial<Record<RecurrenceField, never>>;
+
+export type UpdateTransactionPayload = WithoutRecurrence<
+  Partial<Omit<CreateTransactionPayload, 'cardAccountId'>>
+> & {
+  /** `null` removes the card from the transaction. */
+  cardAccountId?: number | null;
+};
+
+export type UpdateTransferPayload = WithoutRecurrence<CreateTransferPayload>;
 
 export type TransactionFilters = {
   month?: number;
@@ -81,8 +91,6 @@ export type TransactionFilters = {
   type?: TransactionFormTypes;
   bankAccountId?: number;
   cardAccountId?: number;
-  page?: number;
-  limit?: number;
 };
 
 export type TransactionMeta = {

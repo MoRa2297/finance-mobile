@@ -2,9 +2,9 @@ import { useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { authService } from '@/services';
 import { useAuthStore, useUIStore } from '@/stores';
 import { theme } from '@/config/theme';
-import { ROUTES } from '@/config/constants';
 import { SettingsList } from '@/types';
 import { useLanguage } from '@hooks/screens/settings/useLanguage';
 
@@ -25,6 +25,8 @@ export const useSettingsScreen = () => {
 
   const [selectedTab, setSelectedTab] = useState(TABS[0].value);
   const [deleteAlertVisible, setDeleteAlertVisible] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [hasDeleteError, setHasDeleteError] = useState(false);
 
   const userName = user ? `${user.name} ${user.surname}` : 'User';
 
@@ -39,15 +41,26 @@ export const useSettingsScreen = () => {
     [router],
   );
 
-  const handleLogout = useCallback(() => {
-    logout();
-    router.replace(ROUTES.LOGIN);
-  }, [logout, router]);
+  const handleDeleteAccountConfirm = async () => {
+    if (isDeletingAccount) return;
 
-  const handleDeleteAccountConfirm = useCallback(() => {
-    // TODO: chiamata API delete account
+    setHasDeleteError(false);
+    setIsDeletingAccount(true);
+    try {
+      await authService.deleteAccount();
+      logout();
+    } catch {
+      setHasDeleteError(true);
+    } finally {
+      setIsDeletingAccount(false);
+    }
+  };
+
+  const handleDeleteAccountCancel = () => {
+    if (isDeletingAccount) return;
     setDeleteAlertVisible(false);
-  }, []);
+    setHasDeleteError(false);
+  };
 
   const menuList: SettingsList[] = useMemo(
     () => [
@@ -99,12 +112,12 @@ export const useSettingsScreen = () => {
             title: t('logOut'),
             iconName: 'log-out-outline',
             color: theme.colors.red,
-            callback: handleLogout,
+            callback: logout,
           },
         ],
       },
     ],
-    [t, handleLogout],
+    [t, logout],
   );
 
   const currentMenu = useMemo(
@@ -120,10 +133,11 @@ export const useSettingsScreen = () => {
     currentMenu,
     bottomTabHeight,
     deleteAlertVisible,
-    setDeleteAlertVisible,
+    isDeletingAccount,
+    hasDeleteError,
     handleTabChange,
     handleNavigate,
-    handleLogout,
     handleDeleteAccountConfirm,
+    handleDeleteAccountCancel,
   };
 };

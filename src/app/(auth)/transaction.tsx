@@ -3,10 +3,10 @@ import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { theme } from '@/config/theme';
-import { ScreenContainer } from '@components/ui/ScreenContainer';
 import { Header } from '@components/ui/Header';
 import { Button } from '@components/ui/Button';
 import { Icon } from '@components/ui/Icon';
+import { FormFrame, LoadStatus } from '@components/common';
 import { TransactionForm } from '@components/screens/transaction';
 import { useTransactionForm } from '@/hooks/screens/transaction/useTransactionForm';
 
@@ -17,12 +17,15 @@ export default function TransactionFormScreen() {
     formType,
     formTypeLabel,
     selection,
+    isEditing,
+    loadState,
     isSubmitting,
     alertVisible,
     firstError,
     setAlertVisible,
     handleSubmit,
     handleCancel,
+    handleRetryLoad,
     handleOpenTypeSelector,
     handleOpenDatePicker,
     handleOpenCategorySheet,
@@ -31,18 +34,26 @@ export default function TransactionFormScreen() {
     handleOpenCardSheet,
   } = useTransactionForm();
 
+  const backAction = {
+    type: 'back',
+    variant: 'text',
+    text: t('common:cancel'),
+    onPress: handleCancel,
+  } as const;
+
+  if (loadState !== 'ready') {
+    return (
+      <FormFrame>
+        <Header left={backAction} />
+        <LoadStatus state={loadState} onRetry={handleRetryLoad} />
+      </FormFrame>
+    );
+  }
+
   return (
-    <ScreenContainer
-      style={styles.container}
-      horizontalPadding={false}
-      forceNoBottomPadding>
+    <FormFrame>
       <Header
-        left={{
-          type: 'back',
-          variant: 'text',
-          text: t('common:cancel'),
-          onPress: handleCancel,
-        }}
+        left={backAction}
         center={{
           type: 'custom',
           render: () => (
@@ -67,6 +78,7 @@ export default function TransactionFormScreen() {
         formik={formik}
         formType={formType}
         selection={selection}
+        isEditing={isEditing}
         isSubmitting={isSubmitting}
         alertVisible={alertVisible}
         firstError={firstError}
@@ -78,15 +90,11 @@ export default function TransactionFormScreen() {
         handleOpenToAccountSheet={handleOpenToAccountSheet}
         handleOpenCardSheet={handleOpenCardSheet}
       />
-    </ScreenContainer>
+    </FormFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: theme.colors.secondaryBK,
-  },
   typeSelectorButton: {
     paddingHorizontal: 20,
     paddingVertical: 8,

@@ -5,13 +5,13 @@ import { useTranslation } from 'react-i18next';
 
 import { theme } from '@/config/theme';
 import { GLOBAL_BORDER_RADIUS, HORIZONTAL_PADDING } from '@/config/constants';
-import { ScreenContainer } from '@components/ui/ScreenContainer';
 import { InputIconField } from '@components/ui/InputIconField';
 import { ColorInputField } from '@components/ui/ColorInputField';
 import { Button } from '@components/ui/Button';
 import { Alert } from '@components/ui/Alert';
 import { SelectInput } from '@components/ui/SelectInput';
 import { Header } from '@components/ui/Header';
+import { FormFrame, LoadStatus } from '@components/common';
 import { useBankAccountForm } from '@hooks/screens/bankAccounts';
 
 export default function BankAccountFormScreen() {
@@ -20,29 +20,41 @@ export default function BankAccountFormScreen() {
   const {
     formik,
     isEditing,
+    loadState,
     colors,
     firstError,
     alertVisible,
     setAlertVisible,
     handleSubmit,
+    handleRetryLoad,
     handleOpenBankSheet,
     handleOpenAccountTypeSheet,
   } = useBankAccountForm();
 
+  const header = (
+    <Header
+      left={{ type: 'back', variant: 'text', text: t('common:cancel') }}
+      center={{
+        type: 'title',
+        title: isEditing
+          ? t('bankAccountPage:headerTitleEdit')
+          : t('bankAccountPage:headerTitleNew'),
+      }}
+    />
+  );
+
+  if (loadState !== 'ready') {
+    return (
+      <FormFrame>
+        {header}
+        <LoadStatus state={loadState} onRetry={handleRetryLoad} />
+      </FormFrame>
+    );
+  }
+
   return (
-    <ScreenContainer
-      style={styles.container}
-      horizontalPadding={false}
-      forceNoBottomPadding>
-      <Header
-        left={{ type: 'back', variant: 'text', text: t('common:cancel') }}
-        center={{
-          type: 'title',
-          title: isEditing
-            ? t('bankAccountPage:headerTitleEdit')
-            : t('bankAccountPage:headerTitleNew'),
-        }}
-      />
+    <FormFrame>
+      {header}
 
       <View style={styles.topSection}>
         <Text category="p2" style={styles.sectionLabel}>
@@ -112,12 +124,11 @@ export default function BankAccountFormScreen() {
         primaryButtonText={t('bankAccountPage:alertButtonText')}
         onPrimaryPress={() => setAlertVisible(false)}
       />
-    </ScreenContainer>
+    </FormFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.colors.secondaryBK },
   topSection: { paddingHorizontal: HORIZONTAL_PADDING, paddingTop: 15 },
   sectionLabel: { color: theme.colors.textHint },
   bottomSection: {

@@ -1,9 +1,7 @@
 import dayjs from 'dayjs';
-import isBetween from 'dayjs/plugin/isBetween';
 
 import { Transaction } from '@/types';
-
-dayjs.extend(isBetween);
+import { parseDateToDisplay } from '@/utils';
 
 export interface TransactionSection {
   title: string;
@@ -20,7 +18,7 @@ export const groupByDate = (
 ): TransactionSection[] => {
   const grouped = transactions.reduce<Record<string, TransactionSection>>(
     (acc, transaction) => {
-      const dateKey = dayjs(transaction.date).format('DD-MM-YYYY');
+      const dateKey = parseDateToDisplay(transaction.date);
 
       if (!acc[dateKey]) {
         acc[dateKey] = { title: dateKey, data: [] };

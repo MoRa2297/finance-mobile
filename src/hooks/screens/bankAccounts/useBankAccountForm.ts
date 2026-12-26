@@ -5,13 +5,15 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { SheetManager } from 'react-native-actions-sheet';
 
-import { useBankAccounts } from '@/stores/bank-account/bank-account.queries';
+import { useBankAccount } from '@/stores/bank-account/bank-account.queries';
 import {
   useCreateBankAccount,
   useUpdateBankAccount,
 } from '@/stores/bank-account/bank-account.mutations';
 import { BankType, BankAccountType } from '@/types';
 import { useBankAccountTypes, useBankTypes, useColors } from '@stores/lookup';
+import { amountSchema, parseAmount, toAmountText } from '@/utils/amount';
+import { getLoadState, refetchMissing } from '@/utils/load-state';
 
 export interface BankAccountFormValues {
   name: string;
@@ -25,26 +27,37 @@ export const useBankAccountForm = () => {
   const { t } = useTranslation(['bankAccountPage', 'common']);
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const isEditing = !!id;
+  const accountId = id ? Number(id) : null;
+  const isEditing = accountId !== null;
 
-  const { data: colors = [] } = useColors();
-  const { data: bankTypes = [] } = useBankTypes();
-  const { data: bankAccountTypes = [] } = useBankAccountTypes();
-  const { data: bankAccounts = [] } = useBankAccounts();
+  const accountQuery = useBankAccount(accountId);
+  const colorsQuery = useColors();
+  const bankTypesQuery = useBankTypes();
+  const bankAccountTypesQuery = useBankAccountTypes();
+  const { data: existingAccount } = accountQuery;
+  const { data: colors = [] } = colorsQuery;
+  const { data: bankTypes = [] } = bankTypesQuery;
+  const { data: bankAccountTypes = [] } = bankAccountTypesQuery;
+
+  const editQueries = [
+    accountQuery,
+    colorsQuery,
+    bankTypesQuery,
+    bankAccountTypesQuery,
+  ];
+  const loadState = isEditing ? getLoadState(editQueries) : 'ready';
+
   const { mutateAsync: createBankAccount } = useCreateBankAccount();
   const { mutateAsync: updateBankAccount } = useUpdateBankAccount();
 
   const [alertVisible, setAlertVisible] = useState(false);
 
-  const existingAccount = useMemo(
-    () => bankAccounts.find(ba => ba.id === Number(id)) ?? null,
-    [bankAccounts, id],
-  );
-
   const initialValues: BankAccountFormValues = useMemo(
     () => ({
       name: existingAccount?.name ?? '',
-      startingBalance: existingAccount?.startingBalance?.toString() ?? '',
+      startingBalance: existingAccount
+        ? toAmountText(existingAccount.startingBalance)
+        : '',
       color: existingAccount?.colorId
         ? (colors.find((c: { id: number }) => c.id === existingAccount.colorId)
             ?.hexCode ??
@@ -70,9 +83,10 @@ export const useBankAccountForm = () => {
     initialValues,
     validationSchema: Yup.object({
       name: Yup.string().trim().required(t('bankAccountPage:alertNameError')),
-      startingBalance: Yup.number()
-        .typeError(t('bankAccountPage:alertStartingMoneyError'))
-        .required(t('bankAccountPage:alertStartingMoneyError')),
+      startingBalance: amountSchema({
+        required: t('bankAccountPage:alertStartingMoneyError'),
+        invalid: t('validation:amount'),
+      }),
       bankType: Yup.object()
         .nullable()
         .required(t('bankAccountPage:alertBankIDError')),
@@ -87,16 +101,16 @@ export const useBankAccountForm = () => {
       );
       const payload = {
         name: values.name.trim(),
-        startingBalance: parseFloat(values.startingBalance),
+        startingBalance: parseAmount(values.startingBalance),
         colorId: colorData?.id ?? colors[0]?.id ?? 1,
         bankTypeId: values.bankType!.id,
         bankAccountTypeId: values.accountType!.id,
       };
 
-      if (isEditing && existingAccount) {
-        await updateBankAccount({ id: existingAccount.id, payload });
-      } else {
+      if (accountId === null) {
         await createBankAccount(payload);
+      } else {
+        await updateBankAccount({ id: accountId, payload });
       }
       router.back();
     },
@@ -116,6 +130,8 @@ export const useBankAccountForm = () => {
     }
     formik.handleSubmit();
   }, [formik]);
+
+  const handleRetryLoad = () => refetchMissing(editQueries);
 
   const handleOpenBankSheet = useCallback(async () => {
     const result = await SheetManager.show('bank-select-sheet');
@@ -142,11 +158,13 @@ export const useBankAccountForm = () => {
   return {
     formik,
     isEditing,
+    loadState,
     colors,
     firstError,
     alertVisible,
     setAlertVisible,
     handleSubmit,
+    handleRetryLoad,
     handleOpenBankSheet,
     handleOpenAccountTypeSheet,
   };

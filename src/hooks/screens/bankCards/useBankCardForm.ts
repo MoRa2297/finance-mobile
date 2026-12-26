@@ -5,12 +5,14 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { SheetManager } from 'react-native-actions-sheet';
 
-import { useCards } from '@/stores/card/card.queries';
+import { useCard } from '@/stores/card/card.queries';
 import { useCreateCard, useUpdateCard } from '@/stores/card/card.mutations';
 import { useBankAccounts } from '@/stores/bank-account/bank-account.queries';
 import { CardType, BankAccount } from '@/types';
 import { MONTH_NUMBER, YEARS_NUMBER } from '@/config/constants';
 import { useCardTypes } from '@stores/lookup';
+import { amountSchema, parseAmount, toAmountText } from '@/utils/amount';
+import { getLoadState, refetchMissing } from '@/utils/load-state';
 
 export interface BankCardFormValues {
   name: string;
@@ -25,25 +27,28 @@ export const useBankCardForm = () => {
   const { t } = useTranslation(['bankCardsPage', 'common']);
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const isEditing = !!id;
+  const cardId = id ? Number(id) : null;
+  const isEditing = cardId !== null;
 
-  const { data: cardTypes = [] } = useCardTypes();
-  const { data: cards = [] } = useCards();
-  const { data: bankAccounts = [] } = useBankAccounts();
+  const cardQuery = useCard(cardId);
+  const cardTypesQuery = useCardTypes();
+  const bankAccountsQuery = useBankAccounts();
+  const { data: existingCard } = cardQuery;
+  const { data: cardTypes = [] } = cardTypesQuery;
+  const { data: bankAccounts = [] } = bankAccountsQuery;
+
+  const editQueries = [cardQuery, cardTypesQuery, bankAccountsQuery];
+  const loadState = isEditing ? getLoadState(editQueries) : 'ready';
+
   const { mutateAsync: createCard } = useCreateCard();
   const { mutateAsync: updateCard } = useUpdateCard();
 
   const [alertVisible, setAlertVisible] = useState(false);
 
-  const existingCard = useMemo(
-    () => cards.find(c => c.id === Number(id)) ?? null,
-    [cards, id],
-  );
-
   const initialValues: BankCardFormValues = useMemo(
     () => ({
       name: existingCard?.name ?? '',
-      cardLimit: existingCard?.cardLimit?.toString() ?? '',
+      cardLimit: existingCard ? toAmountText(existingCard.cardLimit) : '',
       monthExpiry: existingCard?.monthExpiry ?? MONTH_NUMBER[0].id,
       yearExpiry: existingCard?.yearExpiry ?? Number(YEARS_NUMBER[0].name),
       cardType: existingCard
@@ -61,9 +66,10 @@ export const useBankCardForm = () => {
     initialValues,
     validationSchema: Yup.object({
       name: Yup.string().trim().required(t('bankCardsPage:alertNameError')),
-      cardLimit: Yup.number()
-        .typeError(t('bankCardsPage:alertCardLimitError'))
-        .required(t('bankCardsPage:alertCardLimitError')),
+      cardLimit: amountSchema({
+        required: t('bankCardsPage:alertCardLimitError'),
+        invalid: t('validation:amount'),
+      }),
       cardType: Yup.object()
         .nullable()
         .required(t('bankCardsPage:alertTypeError')),
@@ -75,17 +81,17 @@ export const useBankCardForm = () => {
     onSubmit: async values => {
       const payload = {
         name: values.name.trim(),
-        cardLimit: parseFloat(values.cardLimit),
+        cardLimit: parseAmount(values.cardLimit),
         monthExpiry: values.monthExpiry,
         yearExpiry: values.yearExpiry,
         cardTypeId: values.cardType!.id,
         bankAccountId: values.bankAccount!.id,
       };
 
-      if (isEditing && existingCard) {
-        await updateCard({ id: existingCard.id, payload });
-      } else {
+      if (cardId === null) {
         await createCard(payload);
+      } else {
+        await updateCard({ id: cardId, payload });
       }
       router.back();
     },
@@ -105,6 +111,8 @@ export const useBankCardForm = () => {
     }
     formik.handleSubmit();
   }, [formik]);
+
+  const handleRetryLoad = () => refetchMissing(editQueries);
 
   const handleOpenCardTypeSheet = useCallback(async () => {
     const result = await SheetManager.show('card-type-select-sheet');
@@ -147,10 +155,12 @@ export const useBankCardForm = () => {
   return {
     formik,
     isEditing,
+    loadState,
     firstError,
     alertVisible,
     setAlertVisible,
     handleSubmit,
+    handleRetryLoad,
     handleOpenCardTypeSheet,
     handleOpenBankAccountSheet,
     handleOpenMonthPicker,

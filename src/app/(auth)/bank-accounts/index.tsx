@@ -9,7 +9,7 @@ import { BankAccount } from '@/types';
 import { ScreenContainer } from '@components/ui/ScreenContainer';
 import { TopRoundedContainer } from '@components/ui/TopRoundedContainer';
 import { Alert } from '@components/ui/Alert';
-import { EmptyData, LoadingSpinner } from '@components/common';
+import { EmptyData, LoadStatus } from '@components/common';
 import { SpecificPrice } from '@components/screens/home';
 import { Header } from '@components/ui/Header';
 import { MonthSwipePicker } from '@components/ui/MonthSwipePicker';
@@ -21,12 +21,13 @@ export default function BankAccountsScreen() {
   const {
     allTransactions,
     bankAccounts,
-    isLoading,
+    loadState,
     totSpent,
     totResidue,
     alertVisible,
     keyExtractor,
     listContentStyle,
+    handleRetryLoad,
     handleSelectMonth,
     handleAccountPress,
     handleOptionsPress,
@@ -48,7 +49,6 @@ export default function BankAccountsScreen() {
   );
 
   const renderEmpty = useCallback(() => {
-    if (isLoading) return null;
     return (
       <EmptyData
         variant="centered"
@@ -61,7 +61,7 @@ export default function BankAccountsScreen() {
         }}
       />
     );
-  }, [isLoading, t, handleAddAccount]);
+  }, [t, handleAddAccount]);
 
   return (
     <ScreenContainer
@@ -84,31 +84,30 @@ export default function BankAccountsScreen() {
             />
           </View>
 
-          <View style={styles.amountContainer}>
-            <SpecificPrice
-              title={t('bankAccountPage:residue')}
-              amount={`€ ${totResidue.toFixed(2)}`}
-              amountColor={theme.colors.basic100}
-              iconName="arrow-circle-down-outline"
-              iconColor={theme.colors.basic100}
-            />
-            <SpecificPrice
-              title={t('bankAccountPage:spent')}
-              amount={`€ ${totSpent.toFixed(2)}`}
-              amountColor={theme.colors.basic100}
-              iconName="arrow-circle-up-outline"
-              iconColor={theme.colors.basic100}
-            />
-          </View>
+          {loadState === 'ready' && (
+            <View style={styles.amountContainer}>
+              <SpecificPrice
+                title={t('bankAccountPage:residue')}
+                amount={`€ ${totResidue.toFixed(2)}`}
+                amountColor={theme.colors.basic100}
+                iconName="arrow-circle-down-outline"
+                iconColor={theme.colors.basic100}
+              />
+              <SpecificPrice
+                title={t('bankAccountPage:spent')}
+                amount={`€ ${totSpent.toFixed(2)}`}
+                amountColor={theme.colors.basic100}
+                iconName="arrow-circle-up-outline"
+                iconColor={theme.colors.basic100}
+              />
+            </View>
+          )}
         </View>
       </TopRoundedContainer>
 
       <View style={styles.listContainer}>
-        {isLoading ? (
-          <LoadingSpinner
-            color={theme.colors.primary}
-            backgroundColor={theme.colors.secondaryBK}
-          />
+        {loadState !== 'ready' ? (
+          <LoadStatus state={loadState} onRetry={handleRetryLoad} />
         ) : (
           <FlatList
             data={bankAccounts}

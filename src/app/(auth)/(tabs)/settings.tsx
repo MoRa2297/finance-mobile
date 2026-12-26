@@ -20,10 +20,12 @@ export default function SettingsScreen() {
     currentMenu,
     bottomTabHeight,
     deleteAlertVisible,
-    setDeleteAlertVisible,
+    isDeletingAccount,
+    hasDeleteError,
     handleTabChange,
     handleNavigate,
     handleDeleteAccountConfirm,
+    handleDeleteAccountCancel,
   } = useSettingsScreen();
 
   return (
@@ -69,12 +71,20 @@ export default function SettingsScreen() {
       <Alert
         destructive
         visible={deleteAlertVisible}
-        title={t('deleteAccountAlertTitle')}
-        subtitle={t('deleteAccountAlertSubtitle')}
-        primaryButtonText={t('deleteAccountAlertConfirm')}
+        title={t('deleteAccountModalTitle')}
+        subtitle={
+          hasDeleteError
+            ? t('deleteAccountError')
+            : t('deleteAccountModalSubTitle')
+        }
+        primaryButtonText={
+          isDeletingAccount
+            ? t('common:loading')
+            : t('deleteAccountPrimaryButtonTitle')
+        }
         secondaryButtonText={t('common:cancel')}
         onPrimaryPress={handleDeleteAccountConfirm}
-        onSecondaryPress={() => setDeleteAlertVisible(false)}
+        onSecondaryPress={handleDeleteAccountCancel}
       />
     </ScreenContainer>
   );

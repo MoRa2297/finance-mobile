@@ -9,6 +9,7 @@ import { GLOBAL_BORDER_RADIUS, HORIZONTAL_PADDING } from '@/config/constants';
 import { ScreenContainer } from '@components/ui/ScreenContainer';
 import { GenericSmallDetail } from '@components/ui/GenericSmallDetail';
 import { Header } from '@components/ui/Header';
+import { LoadStatus } from '@components/common';
 import { useBankAccountDetailScreen } from '@/hooks/screens/bankAccounts';
 
 export default function BankAccountDetailScreen() {
@@ -20,19 +21,16 @@ export default function BankAccountDetailScreen() {
     stats,
     formattedValues,
     handleSettingsPress,
-    isNotFound,
+    loadState,
+    handleRetryLoad,
     bankAccount,
   } = useBankAccountDetailScreen();
 
-  if (isNotFound) {
+  if (loadState !== 'ready') {
     return (
       <ScreenContainer style={styles.container}>
         <Header left={{ type: 'back', variant: 'icon' }} />
-        <View style={styles.errorContainer}>
-          <Text category="s1" style={styles.errorText}>
-            {t('bankAccountPage:emptyData')}
-          </Text>
-        </View>
+        <LoadStatus state={loadState} onRetry={handleRetryLoad} />
       </ScreenContainer>
     );
   }
@@ -115,14 +113,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: theme.colors.secondaryBK,
-  },
-  errorContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  errorText: {
-    color: theme.colors.textHint,
   },
   contentContainer: {
     flex: 1,

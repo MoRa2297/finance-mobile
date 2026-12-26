@@ -27,6 +27,7 @@ interface TransactionFormProps {
   formik: FormikProps<TransactionFormValues>;
   formType: TransactionFormTypes;
   selection: SelectionState;
+  isEditing: boolean;
   isSubmitting: boolean;
   alertVisible: boolean;
   firstError: string | null;
@@ -43,6 +44,7 @@ export const TransactionForm: FC<TransactionFormProps> = ({
   formik,
   formType,
   selection,
+  isEditing,
   isSubmitting,
   alertVisible,
   firstError,
@@ -153,7 +155,7 @@ export const TransactionForm: FC<TransactionFormProps> = ({
             <RecurrenceSelector
               values={formik.values.recurrence}
               onChange={value => formik.setFieldValue('recurrence', value)}
-              disabled={isSubmitting}
+              disabled={isSubmitting || isEditing}
             />
 
             <InputIconField
