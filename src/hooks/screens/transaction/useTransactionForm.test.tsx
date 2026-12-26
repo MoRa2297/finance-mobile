@@ -163,6 +163,17 @@ describe('useTransactionForm, on an existing transaction', () => {
     });
   });
 
+  it('keeps the date when the person closes the sheet without a choice', async () => {
+    const { result } = await renderEditForm(
+      buildTransaction({ type: 'EXPENSE' }),
+    );
+    jest.spyOn(SheetManager, 'show').mockResolvedValueOnce(undefined);
+
+    await act(() => result.current.handleOpenDatePicker());
+
+    expect(result.current.formik.values.date).toBe('15-01-2026');
+  });
+
   it('does not open again a row that the server deleted', async () => {
     let isRowDeleted = false;
     installFakeApi(({ url }) => {
