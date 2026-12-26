@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import categoryService from '@/services/category.service';
 import { categoryKeys } from './category.keys';
+import { recurringKeys } from '@/stores/recurring/recurring.keys';
 import { EditCategory } from '@/types';
 
 export const useCreateCategory = () => {
@@ -21,6 +22,7 @@ export const useUpdateCategory = () => {
       categoryService.updateCategory(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: categoryKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: recurringKeys.lists() });
     },
   });
 };
@@ -31,6 +33,7 @@ export const useDeleteCategory = () => {
     mutationFn: (id: number) => categoryService.deleteCategory(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: categoryKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: recurringKeys.lists() });
     },
   });
 };
