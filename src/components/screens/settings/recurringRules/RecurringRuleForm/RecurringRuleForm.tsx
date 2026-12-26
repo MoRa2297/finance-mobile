@@ -14,7 +14,7 @@ import { Header } from '@components/ui/Header';
 import { InputIconField } from '@components/ui/InputIconField';
 import { SelectInput } from '@components/ui/SelectInput';
 import { useRecurringRuleForm } from '@hooks/screens/recurringRules';
-import { FixedRuleDetails } from '../FixedRuleDetails';
+import { ReadOnlyRuleDetails } from '../ReadOnlyRuleDetails';
 
 interface IRecurringRuleFormProps {
   rule: RecurringRuleWithRelations;
@@ -29,7 +29,7 @@ export const RecurringRuleForm: FC<IRecurringRuleFormProps> = ({ rule }) => {
 
   const {
     values,
-    isCategoryRequired,
+    hasCategoryField,
     isSaving,
     alertReason,
     handleSubmit,
@@ -81,7 +81,7 @@ export const RecurringRuleForm: FC<IRecurringRuleFormProps> = ({ rule }) => {
             iconName="edit-outline"
             editable={!isSaving}
           />
-          {isCategoryRequired && (
+          {hasCategoryField && (
             <SelectInput
               placeholder={t('form.category')}
               value={values.category?.name}
@@ -113,7 +113,7 @@ export const RecurringRuleForm: FC<IRecurringRuleFormProps> = ({ rule }) => {
             iconName="file-text-outline"
             editable={!isSaving}
           />
-          <FixedRuleDetails rule={rule} />
+          <ReadOnlyRuleDetails rule={rule} />
         </ScrollView>
 
         <View style={styles.buttonContainer}>

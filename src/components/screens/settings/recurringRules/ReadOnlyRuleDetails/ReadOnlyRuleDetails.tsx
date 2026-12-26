@@ -8,7 +8,7 @@ import type { RecurringRuleWithRelations, TransactionType } from '@/types';
 import { parseDateToDisplay } from '@/utils';
 import { getFieldAccessibilityLabel } from '@/utils/field-accessibility-label';
 
-interface IFixedRuleDetailsProps {
+interface IReadOnlyRuleDetailsProps {
   rule: RecurringRuleWithRelations;
 }
 
@@ -20,7 +20,7 @@ interface IDetailRowProps {
 const TYPE_TEXT_KEYS: Record<TransactionType, string> = {
   INCOME: 'transactionPage:income',
   EXPENSE: 'transactionPage:expense',
-  TRANSFER: 'recurringRulesPage:form.fixed.transfer',
+  TRANSFER: 'recurringRulesPage:form.readOnly.transfer',
 };
 
 const DetailRow: FC<IDetailRowProps> = ({ label, value }) => (
@@ -33,43 +33,45 @@ const DetailRow: FC<IDetailRowProps> = ({ label, value }) => (
   </View>
 );
 
-export const FixedRuleDetails: FC<IFixedRuleDetailsProps> = ({ rule }) => {
+export const ReadOnlyRuleDetails: FC<IReadOnlyRuleDetailsProps> = ({
+  rule,
+}) => {
   const { t } = useTranslation(['recurringRulesPage', 'transactionPage']);
 
   const missingAccount = t('missing.account');
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{t('form.fixed.title')}</Text>
+      <Text style={styles.title}>{t('form.readOnly.title')}</Text>
       <DetailRow
-        label={t('form.fixed.type')}
+        label={t('form.readOnly.type')}
         value={t(TYPE_TEXT_KEYS[rule.type])}
       />
       <DetailRow
-        label={t('form.fixed.startDate')}
+        label={t('form.readOnly.startDate')}
         value={parseDateToDisplay(rule.startDate)}
       />
 
       {rule.type === 'TRANSFER' ? (
         <>
           <DetailRow
-            label={t('form.fixed.fromAccount')}
+            label={t('form.readOnly.fromAccount')}
             value={rule.fromAccount?.name ?? missingAccount}
           />
           <DetailRow
-            label={t('form.fixed.toAccount')}
+            label={t('form.readOnly.toAccount')}
             value={rule.toAccount?.name ?? missingAccount}
           />
         </>
       ) : (
         <>
           <DetailRow
-            label={t('form.fixed.account')}
+            label={t('form.readOnly.account')}
             value={rule.bankAccount?.name ?? missingAccount}
           />
           <DetailRow
-            label={t('form.fixed.card')}
-            value={rule.card?.name ?? t('form.fixed.noCard')}
+            label={t('form.readOnly.card')}
+            value={rule.card?.name ?? t('form.readOnly.noCard')}
           />
         </>
       )}

@@ -63,7 +63,7 @@ export default function RecurringRulesScreen() {
             hasRulesBeyondLimit={hasRulesBeyondLimit}
             isShowingActiveRules={isShowingActiveRules}
             bottomPadding={bottomTabHeight}
-            areRulesDisabled={isWriting}
+            areRowsDisabled={isWriting}
             shouldShowOutdatedNotice={shouldShowOutdatedNotice}
             isRefetching={isRefetching}
             onRulePress={handleOpenForm}
@@ -101,7 +101,7 @@ export default function RecurringRulesScreen() {
           subtitle={
             updateFailure === 'notFound'
               ? t('updateFailure.notFound.subtitle')
-              : t('common:loadError.subtitle')
+              : t('common:checkConnection')
           }
           primaryButtonText={t('closeAlert')}
           onPrimaryPress={handleUpdateFailureClose}

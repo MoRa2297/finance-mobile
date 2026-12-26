@@ -8,7 +8,7 @@ import type { IRecurringRuleFormValues } from './recurring-rule-form-values';
 
 interface IRecurringRuleFormSchemaOptions {
   startDate: string;
-  isCategoryRequired: boolean;
+  hasCategoryField: boolean;
   t: TFunction;
 }
 
@@ -22,22 +22,22 @@ const CHECKED_FIELDS = [
 
 export const buildRecurringRuleFormSchema = ({
   startDate,
-  isCategoryRequired,
+  hasCategoryField,
   t,
 }: IRecurringRuleFormSchemaOptions) => {
-  const optionalCategory = Yup.object().nullable();
+  const categorySchema = Yup.object().nullable();
 
   return Yup.object({
     amount: amountAboveZeroSchema({
-      required: t('transactionPage:errors.moneyRequired'),
+      notAboveZero: t('transactionPage:errors.moneyRequired'),
       invalid: t('validation:amount'),
     }),
     description: Yup.string()
       .trim()
       .required(t('recurringRulesPage:form.errors.description')),
-    category: isCategoryRequired
-      ? optionalCategory.required(t('recurringRulesPage:form.errors.category'))
-      : optionalCategory,
+    category: hasCategoryField
+      ? categorySchema.required(t('recurringRulesPage:form.errors.category'))
+      : categorySchema,
     endDate: Yup.string()
       .nullable()
       .test(

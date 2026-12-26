@@ -44,7 +44,7 @@
     "category": "Categoria",
     "endDate": "Data di fine",
     "note": "Nota",
-    "fixed": {
+    "readOnly": {
       "title": "Non si possono cambiare",
       "type": "Tipo",
       "transfer": "Trasferimento",
@@ -61,8 +61,7 @@
       "endDate": "La data di fine non può venire prima dell'inizio."
     },
     "notSaved": "Ricorrenza non salvata",
-    "saveFailure": {
-      "failed": "Controlla la connessione, poi riprova.",
+    "updateFailure": {
       "notFound": "La ricorrenza o la sua categoria non esiste più. Scegli un'altra categoria, o torna alla lista."
     }
   }

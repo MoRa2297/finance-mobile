@@ -15,6 +15,11 @@ import { toFormValues, toUpdatePayload } from './recurring-rule-form-values';
 import type { IRecurringRuleFormValues } from './recurring-rule-form-values';
 import { getUpdateFailure } from './update-failure';
 
+const UPDATE_FAILURE_TEXT_KEYS = {
+  notFound: 'recurringRulesPage:form.updateFailure.notFound',
+  failed: 'common:checkConnection',
+};
+
 export const useRecurringRuleForm = (rule: RecurringRuleWithRelations) => {
   const { t } = useTranslation();
   const router = useRouter();
@@ -24,13 +29,13 @@ export const useRecurringRuleForm = (rule: RecurringRuleWithRelations) => {
 
   // `null` for a transfer, which has no category.
   const categoryType = rule.type === 'TRANSFER' ? null : rule.type;
-  const isCategoryRequired = categoryType !== null;
+  const hasCategoryField = categoryType !== null;
   const isSaving = updateRule.isPending;
 
   const updateFailure = getUpdateFailure(updateRule.error);
-  const failureReason =
-    updateFailure && t(`recurringRulesPage:form.saveFailure.${updateFailure}`);
-  const alertReason = validationError ?? failureReason;
+  const updateFailureText =
+    updateFailure && t(UPDATE_FAILURE_TEXT_KEYS[updateFailure]);
+  const alertReason = validationError ?? updateFailureText;
 
   // Two fast taps must not close the list too.
   const closeForm = () => {
@@ -49,7 +54,7 @@ export const useRecurringRuleForm = (rule: RecurringRuleWithRelations) => {
     initialValues: toFormValues(rule),
     validationSchema: buildRecurringRuleFormSchema({
       startDate: rule.startDate,
-      isCategoryRequired,
+      hasCategoryField,
       t,
     }),
     // Formik requires it, but nothing here calls `submitForm`.
@@ -109,7 +114,7 @@ export const useRecurringRuleForm = (rule: RecurringRuleWithRelations) => {
 
   return {
     values: formik.values,
-    isCategoryRequired,
+    hasCategoryField,
     isSaving,
     alertReason,
     handleSubmit,

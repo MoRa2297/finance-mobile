@@ -62,7 +62,7 @@ export const RecurringRuleCard: FC<IRecurringRuleCardProps> = ({
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
-        style={styles.spokenContent}
+        style={styles.pressableContent}
         disabled={isDisabled}
         onPress={() => onPress(rule)}>
         <View style={[styles.iconContainer, { backgroundColor }]}>
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
     paddingHorizontal: HORIZONTAL_PADDING,
   },
-  spokenContent: {
+  pressableContent: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',

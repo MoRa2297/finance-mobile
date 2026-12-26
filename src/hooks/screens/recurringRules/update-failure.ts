@@ -1,6 +1,6 @@
 import { isNotFoundError } from '@/utils/api-error';
 
-export type TUpdateFailure = 'notFound' | 'failed';
+type TUpdateFailure = 'notFound' | 'failed';
 
 export const getUpdateFailure = (error: unknown): TUpdateFailure | null => {
   if (!error) return null;

@@ -44,7 +44,7 @@
     "category": "Category",
     "endDate": "End date",
     "note": "Note",
-    "fixed": {
+    "readOnly": {
       "title": "These cannot be changed",
       "type": "Type",
       "transfer": "Transfer",
@@ -61,8 +61,7 @@
       "endDate": "The end date cannot be before the start."
     },
     "notSaved": "The recurring item was not saved",
-    "saveFailure": {
-      "failed": "Check your connection, then try again.",
+    "updateFailure": {
       "notFound": "The recurring item or its category no longer exists. Choose another category, or go back to the list."
     }
   }

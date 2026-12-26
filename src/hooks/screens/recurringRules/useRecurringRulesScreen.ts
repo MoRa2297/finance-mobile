@@ -46,14 +46,14 @@ export const useRecurringRulesScreen = () => {
 
   const isWriting = updateRule.isPending || isDeleting;
   const updateFailure = getUpdateFailure(updateRule.error);
-  // Without a network the reload waits, and gives no error.
+  // Without a network the refetch waits, and gives no error.
   const isListOutdated = rulesQuery.isRefetchError || rulesQuery.isPaused;
   // One message at a time: an open window comes first.
   const shouldShowOutdatedNotice =
     isListOutdated && !updateFailure && !ruleToDelete;
 
   const isRefetching = rulesQuery.isRefetching;
-  // An empty list can be old: during its reload it cannot say that it is empty.
+  // An empty list can be old: during its refetch it cannot say that it is empty.
   const isRefetchingEmptyList = isRefetching && rules.length === 0;
   const loadState = isRefetchingEmptyList
     ? 'loading'

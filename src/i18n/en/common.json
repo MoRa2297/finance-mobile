@@ -1,8 +1,8 @@
 {
   "retry": "Retry",
+  "checkConnection": "Check your connection, then try again.",
   "loadError": {
-    "title": "The data did not load",
-    "subtitle": "Check your connection, then try again."
+    "title": "The data did not load"
   },
   "notFound": {
     "title": "This item no longer exists",

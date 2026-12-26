@@ -94,7 +94,7 @@ export const useTransactionForm = () => {
     () =>
       Yup.object({
         money: amountAboveZeroSchema({
-          required: t('transactionPage:errors.moneyRequired'),
+          notAboveZero: t('transactionPage:errors.moneyRequired'),
           invalid: t('validation:amount'),
         }),
         description: Yup.string()

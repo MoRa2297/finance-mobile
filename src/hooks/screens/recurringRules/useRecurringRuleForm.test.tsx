@@ -29,7 +29,7 @@ const renderForm = (rule = RENT) =>
 
 type TForm = ReturnType<typeof renderForm>['result'];
 
-const writeDescription = (form: TForm, description: string) =>
+const typeDescription = (form: TForm, description: string) =>
   act(async () => {
     await form.current.handleDescriptionChange(description);
   });
@@ -97,7 +97,7 @@ describe('useRecurringRuleForm, on a save', () => {
       }),
     );
 
-    await writeDescription(form, 'Savings');
+    await typeDescription(form, 'Savings');
     await pressSave(form);
 
     await waitFor(() => expect(mockGoBack).toHaveBeenCalledTimes(1));
@@ -161,7 +161,7 @@ describe('useRecurringRuleForm, on a save', () => {
       }),
     );
 
-    await writeDescription(form, 'New rent');
+    await typeDescription(form, 'New rent');
     await pressSave(form);
 
     await waitFor(() => expect(mockGoBack).toHaveBeenCalledTimes(1));
@@ -208,12 +208,12 @@ describe('useRecurringRuleForm, on a save', () => {
       isOnline: false,
     },
   ])(
-    'keeps the written data after $failure, and a second save succeeds',
+    'keeps the typed data after $failure, and a second save succeeds',
     async ({ breakSave, isOnline }) => {
       onlineManager.setOnline(isOnline);
       installFakeApi(breakSave);
       const { result: form } = renderForm();
-      await writeDescription(form, 'New rent');
+      await typeDescription(form, 'New rent');
 
       await pressSave(form);
       await waitFor(() =>
@@ -242,7 +242,7 @@ describe('useRecurringRuleForm, on a save', () => {
       throw new FakeApiFailure(404);
     });
     const { result: form } = renderForm();
-    await writeDescription(form, 'New rent');
+    await typeDescription(form, 'New rent');
 
     await pressSave(form);
 
@@ -259,7 +259,7 @@ describe('useRecurringRuleForm, on a save', () => {
     const { waitForRelease, release } = holdAnswer();
     const requests = installFakeApi(waitForRelease);
     const { result: form } = renderForm();
-    await writeDescription(form, 'New rent');
+    await typeDescription(form, 'New rent');
     await pressSave(form);
     await waitFor(() => expect(form.current.isSaving).toBe(true));
 
@@ -274,7 +274,7 @@ describe('useRecurringRuleForm, on a save', () => {
     const { waitForRelease, release } = holdAnswer();
     const requests = installFakeApi(waitForRelease);
     const { result: form, unmount } = renderForm();
-    await writeDescription(form, 'New rent');
+    await typeDescription(form, 'New rent');
     await pressSave(form);
     await waitFor(() => expect(getWrites(requests)).toHaveLength(1));
 
@@ -287,10 +287,10 @@ describe('useRecurringRuleForm, on a save', () => {
 });
 
 describe('useRecurringRuleForm, on "Cancel"', () => {
-  it('goes back and sends nothing, with written data', async () => {
+  it('goes back and sends nothing, with typed data', async () => {
     const requests = installFakeApi(() => undefined);
     const { result: form } = renderForm();
-    await writeDescription(form, 'New rent');
+    await typeDescription(form, 'New rent');
 
     act(() => form.current.handleCancel());
     await waitForLateAnswer();
@@ -300,7 +300,7 @@ describe('useRecurringRuleForm, on "Cancel"', () => {
   });
 });
 
-describe('useRecurringRuleForm, on the written data', () => {
+describe('useRecurringRuleForm, on the typed data', () => {
   it.each([
     { field: 'category', openSheet: 'handleOpenCategorySheet' },
     { field: 'frequency', openSheet: 'handleOpenFrequencySheet' },
@@ -345,7 +345,7 @@ describe('useRecurringRuleForm, on the written data', () => {
 
   it('keeps it when the rule arrives again with other data', async () => {
     const { result: form, rerender } = renderForm(buildRule({ amount: 750 }));
-    await writeDescription(form, 'New rent');
+    await typeDescription(form, 'New rent');
 
     rerender(buildRule({ description: 'Changed elsewhere', amount: 1 }));
 

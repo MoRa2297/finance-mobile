@@ -1,8 +1,8 @@
 {
   "retry": "Riprova",
+  "checkConnection": "Controlla la connessione, poi riprova.",
   "loadError": {
-    "title": "Dati non caricati",
-    "subtitle": "Controlla la connessione, poi riprova."
+    "title": "Dati non caricati"
   },
   "notFound": {
     "title": "Questo elemento non esiste più",

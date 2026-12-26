@@ -16,7 +16,7 @@ interface IRecurringRuleListProps {
   hasRulesBeyondLimit: boolean;
   isShowingActiveRules: boolean;
   bottomPadding: number;
-  areRulesDisabled: boolean;
+  areRowsDisabled: boolean;
   shouldShowOutdatedNotice: boolean;
   isRefetching: boolean;
   onRulePress: (rule: RecurringRuleWithRelations) => void;
@@ -32,7 +32,7 @@ export const RecurringRuleList: FC<IRecurringRuleListProps> = ({
   hasRulesBeyondLimit,
   isShowingActiveRules,
   bottomPadding,
-  areRulesDisabled,
+  areRowsDisabled,
   shouldShowOutdatedNotice,
   isRefetching,
   onRulePress,
@@ -50,7 +50,7 @@ export const RecurringRuleList: FC<IRecurringRuleListProps> = ({
       rule={item}
       onPress={onRulePress}
       onOptionsPress={onOptionsPress}
-      isDisabled={areRulesDisabled}
+      isDisabled={areRowsDisabled}
     />
   );
 
@@ -65,7 +65,7 @@ export const RecurringRuleList: FC<IRecurringRuleListProps> = ({
             <EmptyData
               variant="inline"
               title={t('outdatedList.title')}
-              subtitle={t('common:loadError.subtitle')}
+              subtitle={t('common:checkConnection')}
               action={{
                 label: t('common:retry'),
                 onPress: onRetry,

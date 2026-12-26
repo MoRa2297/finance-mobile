@@ -19,7 +19,7 @@ const RENT_FORM_URL = '/recurring-rules/recurring-rule-form?id=1';
 const pressRule = async (description: string) =>
   fireEvent.press(await screen.findByText(description));
 
-const writeDescription = async (description: string) => {
+const typeDescription = async (description: string) => {
   fireEvent.changeText(
     await screen.findByLabelText('Description'),
     description,
@@ -51,7 +51,7 @@ describe('the form of a recurring rule', () => {
     openScreenAt(LIST_URL);
     await pressRule('Rent');
 
-    await writeDescription('New rent');
+    await typeDescription('New rent');
     fireEvent.press(screen.getByText('Save'));
 
     expect(await screen.findByText('New rent')).toBeTruthy();
@@ -142,7 +142,7 @@ describe('the form of a recurring rule', () => {
     );
     openScreenAt(LIST_URL);
     await pressRule('Rent');
-    await writeDescription('New rent');
+    await typeDescription('New rent');
     fireEvent.press(screen.getByText('Save'));
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled(),
