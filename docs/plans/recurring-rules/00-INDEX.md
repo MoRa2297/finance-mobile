@@ -1,47 +1,28 @@
-# Spese ricorrenti: i compiti
+# Recurring rules: index
 
-[Architettura](00-architecture.md) = il perché · questo file = i compiti ·
-[Struttura](00-STRUCTURE.md) = il che cosa. Se dicono cose diverse, si riallineano qui.
-[I cinque disegni approvati](https://claude.ai/artifact/X9a8p3HWoVU9HorCPH78js).
+**Built on 2026-12-26, on the branch `feat/recurring-rules`.** The branch starts from
+`fix/money-and-session` (PR 26). The feature needs the corrections of PR 42 of the API repo.
 
-**Sette compiti in tre gruppi.** Ogni gruppo si chiude con due letture del codice.
+## What was built, in order
 
-Stati: 🔲 da pianificare · 📝 pianificato · 🚧 in corso · ✅ fatto · ⏸️ rimandato
+| Task                              | What it gave                                                             | Commit    |
+| --------------------------------- | ------------------------------------------------------------------------ | --------- |
+| S01 · Trial of the real API       | The table of the answers in the structure                                | none      |
+| T01 · Shared pieces               | One place for the dates, the date sheet and the look of a type           | `7f5810d` |
+| T02 · Data                        | Read, update and delete a rule                                           | `6dc0b4f` |
+| T03 · Names for the screen reader | Names and states in seven shared components                              | `d8e5e99` |
+| T04 · List                        | The row in the settings, two tabs, the rows, the empty and failed states | `cbad676` |
+| T05 · Pause and deletion          | The menu of the row, the confirmation, the notices                       | `f05c7a7` |
+| T06 · Form                        | Six fields, the read-only box, the checks, the save                      | `1068a56` |
+| T07 · Trial on the simulator      | All the behaviours worked. One defect found and corrected                | `27c82f6` |
 
-## Prima dei gruppi
+After the reviews, three commits changed the names: `f5a7638`, `180126a` and `b22d34e`.
 
-| Compito | Dipende da | Stato | Decisione chiave |
-| --- | --- | --- | --- |
-| S01 · Provare l'API vera | PR 42 dell'API | ✅ | Misurato il 2026-12-26, tabella nella struttura |
+## Where the reasoning is
 
-## Gruppo 1: le basi
-
-| Compito | Dipende da | Stato | Decisione chiave |
-| --- | --- | --- | --- |
-| T01 · Spostare in un posto comune date, foglio della data e aspetto per tipo | niente | ✅ | Nessun comportamento cambia. I test esistenti restano verdi. Entra anche la conversione della data del profilo |
-| T02 · Leggere, modificare ed eliminare una ricorrenza: tipi, chiamate, store | niente | ✅ | Senza rete l'errore arriva subito. Conti, carte, categorie e movimenti nuovi aggiornano le ricorrenze |
-
-## Gruppo 2: la lista
-
-| Compito | Dipende da | Stato | Decisione chiave |
-| --- | --- | --- | --- |
-| T03 · Nomi per il lettore di schermo nei pezzi condivisi, e testi mancanti "Salva" e "Fatto" | niente | ✅ | "Riprova" si raggiunge da solo. Il pulsante del menu riceve un nome |
-| T04 · La lista: riga nel menu, due schede, righe, caricamento, errore, vuoto | T01, T02, T03 | ✅ | Un caricamento fallito non è mai una lista vuota. Nasce solo l'indirizzo della lista. La riga non ha ancora azioni |
-| T05 · Pausa, riattivazione ed eliminazione dal menu della riga | T04 | ✅ | Conferma solo per eliminare. Il pulsante del menu nasce qui, accanto alla riga e non dentro. Se la lista non si ricarica, un avviso |
-
-## Gruppo 3: il modulo
-
-| Compito | Dipende da | Stato | Decisione chiave |
-| --- | --- | --- | --- |
-| T06 · Il modulo di modifica: sei campi, riquadro in sola lettura, controlli, salvataggio | T05 | ✅ | I tre controlli che l'API non fa stanno qui. L'indirizzo del modulo, il tocco sulla riga e "Modifica" nascono qui |
-| T07 · Prova su un simulatore con l'API vera, e confronto con i disegni | T06, PR 42 dell'API | 🔲 | La fa `screen-checker`. VoiceOver resta una prova del dev sul suo telefono |
-
-## Ordine di esecuzione
-
-S01 → T01 → T02 → T03 → T04 → T05 → T06 → T07
-
-## Stato
-
-**2026-12-26.** Architettura e struttura approvate dal dev. S01 è fatto. L'elenco dei
-compiti è approvato dal dev, modo `tutto`: il lavoro va avanti fino alla PR in bozza. Il ramo parte da `fix/money-and-session` (PR 26), e la PR
-della feature si apre alla fine.
+| Question                                                                           | Where                              |
+| ---------------------------------------------------------------------------------- | ---------------------------------- |
+| Why it has this shape, which decisions were reversed, what the trial did not cover | [Architecture](00-architecture.md) |
+| What each file does, what happens in each error                                    | [Structure](00-STRUCTURE.md)       |
+| What stays open                                                                    | [TODO](TODO.md)                    |
+| The plan of each task                                                              | `git log` of this folder           |

@@ -1,35 +1,56 @@
-# Spese ricorrenti: TODO
+# Recurring rules: TODO
 
-## ⏳ Emerso (una riga, subito)
+## ⏳ Waiting for the dev
 
-- I cinque disegni: approvati, 2026-12-26. https://claude.ai/artifact/X9a8p3HWoVU9HorCPH78js
-- API: una ricorrenza mensile crea un movimento ogni giorno. Corretta nella PR 42 dell'API, in bozza.
-- I doppioni già creati nel database: decide il dev se e come toglierli.
-- API: una ricorrenza tra conti con un conto eliminato ferma anche le ricorrenze dopo.
-- API: il primo trasferimento non è collegato alla sua ricorrenza.
-- API: la ricorrenza e il suo primo movimento si salvano in due passi. Se il secondo fallisce, il movimento si perde.
-- API: modificare un trasferimento ricorrente può lasciare attiva anche la ricorrenza vecchia.
-- API: modificare un trasferimento elimina le righe vecchie e poi crea le nuove, in due passi. Se il secondo fallisce, il trasferimento si perde.
-- API: un conto bancario usato da un trasferimento non si può eliminare. Misurato il 2026-12-26: l'API risponde 500.
-- App: un salvataggio fallito nei tre form non mostra un messaggio.
-- App: senza rete, un salvataggio resta in attesa e parte al ritorno della rete. Se la persona riscrive la spesa, ne trova due.
-- App: nelle righe di conti e carte il pulsante del menu sta dentro la riga che si tocca, e il lettore di schermo non lo raggiunge. Va messo accanto, come nella riga delle ricorrenze.
-- App: il foglio della data accetta il 31 febbraio. Il profilo lo apre con "05", che non è una sua voce.
-- App: nell'intestazione, avatar, menu e occhio non hanno un nome per il lettore di schermo.
-- App: i tipi di `fromAccount` e `toAccount` promettono colore, banca e tipo di conto, ma l'API non li manda (`RecurrencyRule.ts:22-23`).
-- App: la lista delle spese scrive "12.99 €", la Home "12,99 €". Serve un formato solo.
-- App: nessun servizio controlla la forma delle risposte dell'API quando arrivano. Riguarda tutti i servizi.
-- App: la cornice con il bordo alto arrotondato è ripetuta in più schermate (`categories.tsx`, dettagli e moduli di conti e carte). Serve un componente solo.
-- Per T07: guardare su un telefono un importo sopra mille. Node scrive "1900,00 €", senza il punto.
-- Per il dev: su Android un campo di testo pieno forse dice solo il contenuto, senza il nome (dedotto dal codice di React Native). Da sentire con TalkBack.
-- App: il cerchio colorato con l'icona è copiato in tre righe (spese, categorie, ricorrenti), con tre misure diverse dell'icona. Le misure sono numeri scritti a mano.
-- **⏳ Per il dev, decisione:** su iPhone nessun menu dell'app si può usare con VoiceOver. La libreria avvolge tutte le voci in un elemento solo (`CustomActionSheet`, `TouchableWithoutFeedback`; visto sul simulatore). Correzione: togliere `useCustomActionSheet` in `src/app/_layout.tsx:38`, una riga. Costo: su iPhone sette menu prendono l'aspetto di iOS, che è anche più vicino al disegno.
-- App: la pagina di un modulo (importo in alto, campi, "Salva") è copiata tra il modulo della carta e quello della ricorrenza.
-- App: il rosso di "Elimina" nei menu c'è solo nelle ricorrenze. Potrebbe stare in `useActionSheetStyles`, ma cambia altri tre menu.
-- App: un indirizzo di modulo senza `id` valido mostra "Riprova", che non può riuscire. Vale per tutti i moduli.
-- App: il modulo delle transazioni usa testi che non esistono in nessuna lingua (`errors.descriptionRequired`, `errors.categoryRequired`, `common:ok`). La persona legge il nome della chiave (dedotto).
+- **⏳ Decision, menus with VoiceOver:** on iPhone, VoiceOver cannot use any menu of the app. The menu library wraps all the options in one element (`CustomActionSheet`, seen on the simulator). Correction: remove `useCustomActionSheet` in `src/app/_layout.tsx:38`, one line. Cost: on iPhone the menus of seven hooks take the look of iOS, which is also closer to the drawing.
+- Double transactions that already exist in the database: decide if and how to remove them.
+- Trial on a real phone, with VoiceOver and TalkBack: the menu of the row, "Retry", and the error in the confirmation of a deletion. The text of that window changes without an announcement (deduced).
+- Android: a full text field perhaps says only its content, without its name (deduced from the code of React Native). Listen to it with TalkBack.
 
-## 🅿️ Parcheggiato
+## ⏳ Open in the app
 
-- Cambio di conto o di carta di una ricorrenza.
-- Rimozione della data di fine: serve un cambio nell'API.
+### Forms
+
+- A failed save shows no message in the forms of accounts, cards and transactions.
+- Without a network, a save in those forms waits and starts when the network returns. If the person writes the expense again, there are two.
+- The forms of accounts, cards and transactions have the same stale row in the list after an item was deleted elsewhere (deduced).
+- "1.234,56" gives the message "two decimals at most". The real cause is the thousands separator (`src/utils/amount.ts:13`).
+- The address of a form with an `id` that is not valid shows "Retry", which cannot succeed. This applies to all the forms.
+- The form of the transactions uses texts that exist in no language. Examples: `errors.descriptionRequired`, `errors.categoryRequired`, `common:ok`. The profile also uses `common:ok`. The person reads the name of the key (deduced).
+- The page of a form (amount at the top, fields, "Save") is copied between the form of the card and the form of the rule.
+
+### Sheets and menus
+
+- The frequency sheet cuts its last choice in half (seen on the simulator). Not verified: if it scrolls.
+- The date sheet accepts 31 February. The profile opens it with "05", which is not one of its options.
+- The red of "Delete" in the menus is only in the rules. It could move to `useActionSheetStyles`, but it changes three other menus.
+- Two fast taps on a row can open two forms (deduced).
+
+### Screen reader
+
+- In the rows of accounts and cards, the menu button is inside the row that the person taps, and the screen reader does not reach it. Put it beside the row, as in the rules.
+- In the header, the avatar, the menu and the eye have no name for the screen reader.
+
+### Look and code
+
+- The list of the expenses writes "12.99 €", the Home "12,99 €". The app needs one format.
+- The frame with the rounded top border is repeated in several screens. It needs one component.
+- The coloured circle with the icon is copied in three rows (expenses, categories, rules), with three sizes written by hand.
+- The types of `fromAccount` and `toAccount` promise colour, bank and type of account, but the API does not send them (`src/types/RecurrencyRule.ts:25-26`).
+- No service checks the shape of the answers of the API.
+- The second line of the notice of a failed pause has no test (`src/app/(auth)/recurring-rules/index.tsx:101`).
+
+## ⏳ Open in the API
+
+- The corrections of the generation are in PR 42 of the API. The feature needs them.
+- A transfer rule with a deleted account also stops the later rules of the same person.
+- The first transfer of a rule is not linked to its rule.
+- A rule and its first transaction are saved in two steps. If the second step fails, the transaction is lost.
+- An edit of a transfer deletes and creates again, in two steps. If the second step fails, the transfer is lost.
+- An edit of a recurring transfer can leave the old rule active. The app does not cause it today: it does not send the recurrence in an edit.
+- A bank account that a transfer uses cannot be deleted: the API answers with an error (measured on 2026-12-26).
+
+## 🅿️ Parked
+
+- Change of the account or of the card of a rule.
+- Removal of the end date: it needs a change in the API.
