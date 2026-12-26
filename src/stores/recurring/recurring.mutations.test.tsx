@@ -37,7 +37,7 @@ const renderListWithDelete = () =>
 afterEach(() => onlineManager.setOnline(true));
 
 describe('useUpdateRecurringRule', () => {
-  it('moves a paused rule from the active list to the paused list', async () => {
+  it('moves a rule to the paused list when it is paused', async () => {
     const rule = { id: RULE_ID, isActive: true };
     installFakeApi(({ method, params, body }) => {
       if (method === 'put') return Object.assign(rule, body);
@@ -47,15 +47,15 @@ describe('useUpdateRecurringRule', () => {
     });
     const { result } = renderHook(
       () => ({
-        active: useRecurringRules({ isActive: true }),
-        paused: useRecurringRules({ isActive: false }),
+        activeRules: useRecurringRules({ isActive: true }),
+        pausedRules: useRecurringRules({ isActive: false }),
         updateRule: useUpdateRecurringRule(),
       }),
       { wrapper: AppProviders },
     );
     await waitFor(() => {
-      expect(result.current.active.data?.rules).toHaveLength(1);
-      expect(result.current.paused.data?.rules).toEqual([]);
+      expect(result.current.activeRules.data?.rules).toHaveLength(1);
+      expect(result.current.pausedRules.data?.rules).toEqual([]);
     });
 
     await act(async () => {
@@ -66,8 +66,8 @@ describe('useUpdateRecurringRule', () => {
     });
 
     await waitFor(() => {
-      expect(result.current.active.data?.rules).toEqual([]);
-      expect(result.current.paused.data?.rules).toHaveLength(1);
+      expect(result.current.activeRules.data?.rules).toEqual([]);
+      expect(result.current.pausedRules.data?.rules).toHaveLength(1);
     });
   });
 });

@@ -1,7 +1,7 @@
 import apiClient from './api-client';
 import { Frequency, RecurringRuleWithRelations } from '@/types';
 
-type TFixedRuleField =
+type TReadOnlyRuleField =
   | 'type'
   | 'startDate'
   | 'dayOfMonth'
@@ -19,9 +19,9 @@ export type UpdateRecurringRulePayload = {
   note?: string;
   isActive?: boolean;
   categoryId?: number;
-} & Partial<Record<TFixedRuleField, never>>;
+} & Partial<Record<TReadOnlyRuleField, never>>;
 
-interface IRecurringRulePage {
+interface IRecurringRulesResponse {
   data: RecurringRuleWithRelations[];
   meta: { total: number };
 }
@@ -32,17 +32,20 @@ interface IRecurringRuleList {
 }
 
 // The highest `limit` that the API accepts.
-const MAX_RULES = 100;
+const MAX_PAGE_SIZE = 100;
 
 const recurringService = {
   getRecurringRules: async (
     { isActive }: { isActive: boolean },
     signal?: AbortSignal,
   ): Promise<IRecurringRuleList> => {
-    const { data } = await apiClient.get<IRecurringRulePage>('/recurring', {
-      params: { isActive, limit: MAX_RULES },
-      signal,
-    });
+    const { data } = await apiClient.get<IRecurringRulesResponse>(
+      '/recurring',
+      {
+        params: { isActive, limit: MAX_PAGE_SIZE },
+        signal,
+      },
+    );
     return { rules: data.data, total: data.meta.total };
   },
 

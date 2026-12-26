@@ -23,7 +23,7 @@ export interface TransferDetailResponse {
 }
 
 // The highest `limit` that the API accepts.
-const PAGE_SIZE = 100;
+const MAX_PAGE_SIZE = 100;
 
 const transactionService = {
   // One page after the other: the API refuses more than 10 requests per second.
@@ -37,7 +37,7 @@ const transactionService = {
 
     do {
       const { data } = await apiClient.get<ITransactionPage>('/transactions', {
-        params: { ...filters, page, limit: PAGE_SIZE },
+        params: { ...filters, page, limit: MAX_PAGE_SIZE },
         signal,
       });
       transactions.push(...data.data);
