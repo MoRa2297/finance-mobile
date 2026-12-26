@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 
 import { Icon } from '@/components/ui/Icon';
+import { OptionsButton } from '@/components/ui/OptionsButton';
 import { GLOBAL_BORDER_RADIUS, HORIZONTAL_PADDING } from '@/config/constants';
 import { theme } from '@/config/theme';
 import type { RecurringRuleWithRelations } from '@/types';
@@ -23,6 +24,8 @@ import {
 
 interface IRecurringRuleCardProps {
   rule: RecurringRuleWithRelations;
+  onOptionsPress: (rule: RecurringRuleWithRelations) => void;
+  areOptionsDisabled: boolean;
 }
 
 interface IMissingLabelProps {
@@ -40,7 +43,11 @@ const MissingLabel: FC<IMissingLabelProps> = ({ text }) => (
   </View>
 );
 
-export const RecurringRuleCard: FC<IRecurringRuleCardProps> = ({ rule }) => {
+export const RecurringRuleCard: FC<IRecurringRuleCardProps> = ({
+  rule,
+  onOptionsPress,
+  areOptionsDisabled,
+}) => {
   const { t } = useTranslation(['recurringRulesPage', 'transactionPage']);
 
   const today = dayjs().format('YYYY-MM-DD');
@@ -50,49 +57,65 @@ export const RecurringRuleCard: FC<IRecurringRuleCardProps> = ({ rule }) => {
   const categoryOrAccounts = getCategoryOrAccounts(rule);
 
   return (
-    <View accessible style={styles.container}>
-      <View style={[styles.iconContainer, { backgroundColor }]}>
-        <Icon name={iconName} color={theme.colors.basic100} size={26} />
+    <View style={styles.row}>
+      <View accessible style={styles.container}>
+        <View style={[styles.iconContainer, { backgroundColor }]}>
+          <Icon name={iconName} color={theme.colors.basic100} size={26} />
+        </View>
+
+        <View style={styles.content}>
+          <Text style={styles.description} numberOfLines={1}>
+            {rule.description}
+          </Text>
+          <Text style={styles.details} numberOfLines={2}>
+            {categoryOrAccounts
+              ? `${frequencyLabel} · ${categoryOrAccounts}`
+              : frequencyLabel}
+          </Text>
+
+          {isRuleEnded(rule, today) && (
+            <View style={styles.endedLabel}>
+              <Text style={styles.endedText}>
+                {t('recurringRulesPage:ended')}
+              </Text>
+            </View>
+          )}
+          {isAccountMissing(rule) && (
+            <MissingLabel text={t('recurringRulesPage:missing.account')} />
+          )}
+          {isCategoryMissing(rule) && (
+            <MissingLabel text={t('recurringRulesPage:missing.category')} />
+          )}
+        </View>
+
+        <Text style={[styles.amount, { color: amountColor }]}>
+          {`${amountPrefix}${formatEuro(rule.amount)}`}
+        </Text>
       </View>
 
-      <View style={styles.content}>
-        <Text style={styles.description} numberOfLines={1}>
-          {rule.description}
-        </Text>
-        <Text style={styles.details} numberOfLines={2}>
-          {categoryOrAccounts
-            ? `${frequencyLabel} · ${categoryOrAccounts}`
-            : frequencyLabel}
-        </Text>
-
-        {isRuleEnded(rule, today) && (
-          <View style={styles.endedLabel}>
-            <Text style={styles.endedText}>
-              {t('recurringRulesPage:ended')}
-            </Text>
-          </View>
-        )}
-        {isAccountMissing(rule) && (
-          <MissingLabel text={t('recurringRulesPage:missing.account')} />
-        )}
-        {isCategoryMissing(rule) && (
-          <MissingLabel text={t('recurringRulesPage:missing.category')} />
-        )}
-      </View>
-
-      <Text style={[styles.amount, { color: amountColor }]}>
-        {`${amountPrefix}${formatEuro(rule.amount)}`}
-      </Text>
+      <OptionsButton
+        onPress={() => onOptionsPress(rule)}
+        disabled={areOptionsDisabled}
+        accessibilityLabel={t('recurringRulesPage:optionsLabel', {
+          description: rule.description,
+        })}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.md,
     paddingHorizontal: HORIZONTAL_PADDING,
+  },
+  container: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.md,
     paddingVertical: 12,
   },
   iconContainer: {

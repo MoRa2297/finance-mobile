@@ -27,13 +27,13 @@ Stati: 🔲 da pianificare · 📝 pianificato · 🚧 in corso · ✅ fatto · 
 | --- | --- | --- | --- |
 | T03 · Nomi per il lettore di schermo nei pezzi condivisi, e testi mancanti "Salva" e "Fatto" | niente | ✅ | "Riprova" si raggiunge da solo. Il pulsante del menu riceve un nome |
 | T04 · La lista: riga nel menu, due schede, righe, caricamento, errore, vuoto | T01, T02, T03 | ✅ | Un caricamento fallito non è mai una lista vuota. Nasce solo l'indirizzo della lista. La riga non ha ancora azioni |
-| T05 · Pausa, riattivazione ed eliminazione dal menu della riga | T04 | 📝 | Conferma solo per eliminare. Il pulsante del menu nasce qui, accanto alla riga e non dentro. Se la lista non si ricarica, un avviso |
+| T05 · Pausa, riattivazione ed eliminazione dal menu della riga | T04 | ✅ | Conferma solo per eliminare. Il pulsante del menu nasce qui, accanto alla riga e non dentro. Se la lista non si ricarica, un avviso |
 
 ## Gruppo 3: il modulo
 
 | Compito | Dipende da | Stato | Decisione chiave |
 | --- | --- | --- | --- |
-| T06 · Il modulo di modifica: sei campi, riquadro in sola lettura, controlli, salvataggio | T05 | 🔲 | I tre controlli che l'API non fa stanno qui. L'indirizzo del modulo, il tocco sulla riga e "Modifica" nascono qui |
+| T06 · Il modulo di modifica: sei campi, riquadro in sola lettura, controlli, salvataggio | T05 | 📝 | I tre controlli che l'API non fa stanno qui. L'indirizzo del modulo, il tocco sulla riga e "Modifica" nascono qui |
 | T07 · Prova su un simulatore con l'API vera, e confronto con i disegni | T06, PR 42 dell'API | 🔲 | La fa `screen-checker`. VoiceOver resta una prova del dev sul suo telefono |
 
 ## Ordine di esecuzione

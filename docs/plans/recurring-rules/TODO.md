@@ -21,9 +21,9 @@
 - App: nessun servizio controlla la forma delle risposte dell'API quando arrivano. Riguarda tutti i servizi.
 - App: la cornice con il bordo alto arrotondato è ripetuta in più schermate (`categories.tsx`, dettagli e moduli di conti e carte). Serve un componente solo.
 - Per T07: guardare su un telefono un importo sopra mille. Node scrive "1900,00 €", senza il punto.
-- Per T05: un test prova che una pausa con risposta 404 rilegge la lista. T02 lo fa, ma senza test.
 - Per il dev: su Android un campo di testo pieno forse dice solo il contenuto, senza il nome (dedotto dal codice di React Native). Da sentire con TalkBack.
 - App: il cerchio colorato con l'icona è copiato in tre righe (spese, categorie, ricorrenti), con tre misure diverse dell'icona. Le misure sono numeri scritti a mano.
+- **⏳ Per il dev, decisione:** su iPhone nessun menu dell'app si può usare con VoiceOver. La libreria avvolge tutte le voci in un elemento solo (`CustomActionSheet`, `TouchableWithoutFeedback`; visto sul simulatore). Correzione: togliere `useCustomActionSheet` in `src/app/_layout.tsx:38`, una riga. Costo: su iPhone sette menu prendono l'aspetto di iOS, che è anche più vicino al disegno.
 
 ## 🅿️ Parcheggiato
 

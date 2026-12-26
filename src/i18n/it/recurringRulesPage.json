@@ -14,5 +14,29 @@
     "activeSubtitle": "Per crearne una, aggiungi un movimento e accendi \"Ricorrente\".",
     "pausedSubtitle": "Qui trovi le ricorrenze in pausa."
   },
-  "hiddenRulesNotice": "Vedi le {{shown}} ricorrenze più recenti, su {{total}}."
+  "hiddenRulesNotice": "Vedi le {{shown}} ricorrenze più recenti, su {{total}}.",
+  "optionsLabel": "Azioni per {{description}}",
+  "actions": {
+    "pause": "Metti in pausa",
+    "resume": "Riattiva"
+  },
+  "deleteConfirmation": {
+    "title": "Eliminare “{{description}}”?",
+    "subtitle": "Non creerà più movimenti. Quelli già creati restano.",
+    "failed": "La ricorrenza non è stata eliminata. Controlla la connessione, poi riprova."
+  },
+  "updateFailure": {
+    "failed": {
+      "title": "Ricorrenza non aggiornata",
+      "subtitle": "Controlla la connessione, poi riprova."
+    },
+    "notFound": {
+      "title": "Questa ricorrenza non esiste più",
+      "subtitle": "È già stata eliminata."
+    },
+    "closeAlert": "Capito"
+  },
+  "outdatedList": {
+    "title": "Lista non aggiornata"
+  }
 }

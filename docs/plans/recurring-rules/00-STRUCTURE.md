@@ -32,6 +32,9 @@ src/
 │   │       ├── RecurringRuleList/                   nuovo   le righe, gli avvisi e il testo della lista vuota
 │   │       │   ├── index.ts
 │   │       │   └── RecurringRuleList.tsx
+│   │       ├── RecurringRuleForm/                   nuovo   intestazione, sei campi, "Salva", avviso
+│   │       │   ├── index.ts
+│   │       │   └── RecurringRuleForm.tsx
 │   │       └── FixedRuleDetails/                    nuovo   il riquadro "Non si possono cambiare"
 │   │           ├── index.ts
 │   │           └── FixedRuleDetails.tsx
@@ -53,8 +56,13 @@ src/
 │   └── recurringRules/
 │       ├── index.ts                                 nuovo
 │       ├── useRecurringRulesScreen.ts               nuovo
+│       ├── useRecurringRuleDeletion.ts              nuovo
+│       ├── useRecurringRuleFormScreen.ts            nuovo
 │       ├── useRecurringRuleForm.ts                  nuovo
-│       └── useRecurringRuleForm.test.tsx            nuovo
+│       ├── useRecurringRuleForm.test.tsx            nuovo
+│       ├── recurring-rule-form-values.ts            nuovo
+│       ├── recurring-rule-form-schema.ts            nuovo
+│       └── update-failure.ts                        nuovo
 ├── i18n/
 │   ├── index.ts                                     cambiato
 │   ├── {it,en}/recurringRulesPage.json              nuovi
@@ -73,7 +81,10 @@ src/
 │       └── transaction.mutations.test.tsx           cambiato
 ├── test/
 │   ├── fake-api.ts                                  cambiato: una risposta può aspettare
+│   ├── build-recurring-rule.ts                      nuovo   una ricorrenza finta per i test
+│   ├── recurring-rules-app.tsx                      nuovo   monta lista e modulo nei test
 │   ├── recurring-rules-screen.test.tsx              nuovo
+│   ├── recurring-rule-form.test.tsx                 nuovo
 │   └── session-routes.test.tsx                      cambiato: due indirizzi in più
 ├── types/
 │   ├── RecurrencyRule.ts                            cambiato
@@ -109,19 +120,25 @@ src/
 | `amount.ts` | Scrive un importo in euro con due decimali. Oggi il calcolo è privato della Home | `formatEuro` |
 | `frequency-text-key.ts` | Dà la chiave del testo di una frequenza. Oggi lo stesso calcolo è in due file | `getFrequencyTextKey` |
 | `date.ts` | Riceve il formato della data e la conversione per l'API, oggi copiati in più file | `DISPLAY_DATE_FORMAT`, `toIsoDate` |
-| `pick-date.ts` | Apre il foglio della data. Oggi lo stesso codice è in due file | `pickDate` |
-| `useRecurringRulesScreen.ts` | Scheda scelta, menu della riga, pausa, conferma di eliminazione, errori | `useRecurringRulesScreen` |
-| `useRecurringRuleForm.ts` | Valori iniziali, controlli, dati da mandare, salvataggio, apertura dei fogli di scelta | `useRecurringRuleForm` |
+| `pick-date.ts` | Apre il foglio della data. Per la data di fine sceglie anche la data proposta e gli anni, oggi privati di `RecurrenceSelector` | `pickDate`, `pickEndDate` |
+| `useRecurringRulesScreen.ts` | Scheda scelta, menu della riga, pausa, errori | `useRecurringRulesScreen` |
+| `useRecurringRuleDeletion.ts` | Conferma, eliminazione e il suo errore | `useRecurringRuleDeletion` |
+| `useRecurringRuleFormScreen.ts` | Legge `id` dall'indirizzo e carica la ricorrenza | `useRecurringRuleFormScreen` |
+| `useRecurringRuleForm.ts` | Riceve la ricorrenza. Controlla, salva, chiude, apre i fogli di scelta | `useRecurringRuleForm` |
+| `recurring-rule-form-values.ts` | Dalla ricorrenza ai campi, e dai campi ai dati da mandare | `IRecurringRuleFormValues`, `toFormValues`, `toUpdatePayload` |
+| `recurring-rule-form-schema.ts` | I controlli dei campi, e il primo errore da mostrare | `buildRecurringRuleFormSchema`, `getFirstError` |
+| `update-failure.ts` | Dice se una modifica è fallita perché manca la ricorrenza, o per altro. Lo usano pausa e modulo | `getUpdateFailure`, `TUpdateFailure` |
 
 ### Schermo
 
 | File | Responsabilità | Riceve |
 | --- | --- | --- |
 | `recurring-rules/index.tsx` | Compone intestazione, schede, lista, conferma di eliminazione e avviso della pausa | niente |
-| `recurring-rules/recurring-rule-form.tsx` | Compone i sei campi, il riquadro e "Salva" | `id` dall'indirizzo |
+| `recurring-rules/recurring-rule-form.tsx` | Mostra il caricamento o l'errore, poi il modulo | `id` dall'indirizzo |
 | `RecurringRuleCard.tsx` | Icona, descrizione, importo, frequenza, categoria o conti, etichetta | `rule`, `onPress`, `onOptionsPress`, `areOptionsDisabled`. La riga e il pulsante del menu stanno uno accanto all'altro, non uno dentro l'altro |
-| `RecurringRuleList.tsx` | Le righe, l'avviso oltre 100, l'avviso della lista non aggiornata, il testo della lista vuota | `rules`, `totalRules`, `hasHiddenRules`, `isShowingActiveRules`, `bottomPadding`, `onOptionsPress`, `areOptionsDisabled`, `shouldShowOutdatedNotice`, `isReloading`, `onRetry` |
-| `FixedRuleDetails.tsx` | Tipo, data di inizio, conto o carta, solo in lettura. Un conto che manca si legge "Conto eliminato" | `rule` |
+| `RecurringRuleList.tsx` | Le righe, l'avviso oltre 100, l'avviso della lista non aggiornata, il testo della lista vuota | `rules`, `totalRules`, `hasHiddenRules`, `isShowingActiveRules`, `bottomPadding`, `onRulePress`, `onOptionsPress`, `areOptionsDisabled`, `shouldShowOutdatedNotice`, `isReloading`, `onRetry` |
+| `RecurringRuleForm.tsx` | Intestazione, sei campi, il riquadro, "Salva" e l'avviso | `rule` |
+| `FixedRuleDetails.tsx` | Tipo, data di inizio, conto e carta, solo in lettura. Un trasferimento mostra i due conti. Un conto che manca si legge "Conto eliminato" | `rule` |
 
 ### Pezzi condivisi che cambiano
 
@@ -167,7 +184,7 @@ importano altro, quindi non c'è un ciclo.
 | La scheda è vuota | "Nessuna ricorrenza", con un testo diverso per ogni scheda | `EmptyData` |
 | Ci sono più di 100 ricorrenze | Un avviso sopra la lista: ne mostra 100 | `meta.total` della risposta |
 | La pausa non riesce | Un avviso. La riga resta dove era | `useRecurringRulesScreen` |
-| L'eliminazione non riesce | L'errore nella finestra di conferma, che resta aperta | `useRecurringRulesScreen` |
+| L'eliminazione non riesce | L'errore nella finestra di conferma, che resta aperta | `useRecurringRuleDeletion` |
 | La ricorrenza non esiste più (404) | In eliminazione: vale come eliminata. In pausa: avviso, poi la lista si aggiorna | `getStatusCode` |
 | L'azione riesce, ma la lista non si ricarica | Un avviso. La lista vecchia resta, con "Riprova" | `useRecurringRulesScreen` |
 | Nel modulo manca la categoria, perché è stata eliminata | Il campo è vuoto e obbligatorio, solo per entrate e uscite | `useRecurringRuleForm` |

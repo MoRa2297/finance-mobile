@@ -41,7 +41,7 @@ export const installFakeApi = (
     };
 
     try {
-      return { ...response, data: { data: respond(request) } };
+      return { ...response, data: { data: await respond(request) } };
     } catch (error) {
       if (!(error instanceof FakeApiFailure)) throw error;
       throw new AxiosError(error.message, undefined, config, null, {

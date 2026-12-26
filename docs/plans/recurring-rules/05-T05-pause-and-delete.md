@@ -47,8 +47,8 @@ Studiati "2. Il menu di una riga" e "4. La conferma".
 
 | Punto | Disegno | Piano |
 | --- | --- | --- |
-| Nome della ricorrenza in cima al menu | C'è | Uguale, al centro. Il colore va dato: quello della libreria è scuro su scuro |
-| Voci del menu al centro | C'è | Diverso: stanno all'inizio della riga, come negli altri menu dell'app (dedotto da `ActionGroup.tsx` della libreria) |
+| Nome della ricorrenza in cima al menu | C'è | All'inizio della riga, come le voci: al centro, sopra voci a sinistra, stona (visto sul simulatore). Il colore va dato: quello della libreria è scuro su scuro |
+| Voci del menu al centro | C'è | Diverso: stanno all'inizio della riga, come negli altri menu dell'app (visto sul simulatore) |
 | "Metti in pausa", "Elimina" in rosso, "Annulla" | C'è | Uguale. Il rosso è `red`, il colore dell'app |
 | "Modifica" nel menu | C'è | Manca qui: nasce in T06 |
 | Linee tra le voci, "Annulla" in un riquadro a parte | C'è | Diverso: un riquadro solo, come gli altri menu dell'app |
@@ -103,13 +103,18 @@ L'elemento `accessible` di T04 resta intero e diventa il primo di due elementi a
 
 ### La logica, `useRecurringRulesScreen.ts`
 
+Dopo la revisione l'eliminazione sta in un hook suo, `useRecurringRuleDeletion.ts`. La pausa non ha un
+controllo sul doppio tocco: durante una scrittura i pulsanti "…" sono spenti. Una scheda vuota che
+si sta aggiornando mostra l'attesa, non "Nessuna ricorrenza". "404 = non esiste più" è una funzione
+sola, `isNotFoundError` in `utils/api-error.ts`.
+
 Si aggiunge a quella di T04. Gli errori si leggono dalle scritture e dalla lista: non servono
 stati in più.
 
 ```ts
-type TPauseFailure = 'notFound' | 'failed';
+type TUpdateFailure = 'notFound' | 'failed';
 
-const getPauseFailure = (error: unknown): TPauseFailure | null => {
+const getUpdateFailure = (error: unknown): TUpdateFailure | null => {
   if (!error) return null;
   return getStatusCode(error) === 404 ? 'notFound' : 'failed';
 };
@@ -121,17 +126,16 @@ const [ruleToDelete, setRuleToDelete] =
   useState<RecurringRuleWithRelations | null>(null);
 
 const isWriting = updateRule.isPending || deleteRule.isPending;
-const pauseFailure = getPauseFailure(updateRule.error);
+const updateFailure = getUpdateFailure(updateRule.error);
 const hasDeleteFailed = deleteRule.isError;
 
 // Without a network the reload waits, and gives no error.
 const hasReloadFailed = rulesQuery.isRefetchError || rulesQuery.isPaused;
 // One message at a time: an open window comes first.
 const shouldShowOutdatedNotice =
-  hasReloadFailed && !pauseFailure && !ruleToDelete;
+  hasReloadFailed && !updateFailure && !ruleToDelete;
 
 const handlePauseToggle = (rule: RecurringRuleWithRelations) => {
-  if (isWriting) return;
   updateRule.mutate({ id: rule.id, payload: { isActive: !rule.isActive } });
 };
 
@@ -155,7 +159,7 @@ const handleDeleteCancel = () => {
   closeDeleteConfirmation();
 };
 
-const handlePauseFailureClose = () => updateRule.reset();
+const handleUpdateFailureClose = () => updateRule.reset();
 const handleRetry = () => rulesQuery.refetch();
 ```
 
@@ -165,16 +169,16 @@ L'hook restituisce i valori di T04, e in più:
 | --- | --- |
 | `ruleToDelete`, `hasDeleteFailed` | La conferma, e il suo testo di errore |
 | `isDeleting`, cioè `deleteRule.isPending` | "Caricamento in corso..." nella conferma |
-| `pauseFailure` | L'avviso di una pausa fallita |
+| `updateFailure` | L'avviso di una pausa fallita |
 | `isWriting` | Spegne i pulsanti "…" |
 | `shouldShowOutdatedNotice` | L'avviso della lista |
 | `isReloading`, cioè `rulesQuery.isFetching` | L'attesa sul pulsante "Riprova" dell'avviso |
-| `handleOptionsPress`, `handleDeleteConfirm`, `handleDeleteCancel`, `handlePauseFailureClose` | Le azioni |
+| `handleOptionsPress`, `handleDeleteConfirm`, `handleDeleteCancel`, `handleUpdateFailureClose` | Le azioni |
 | `handleRetry` | I due "Riprova". Sostituisce `handleRetryLoad` di T04 |
 
 - `handleOptionsPress(rule)` apre il menu con il nome della ricorrenza come titolo. La prima voce
   chiama `handlePauseToggle`, la seconda `setRuleToDelete`.
-- Alle opzioni comuni si aggiungono `titleTextStyle`, con `textHint` e `alignSelf: 'center'`, e
+- Alle opzioni comuni si aggiungono `titleTextStyle`, con `textHint`, e
   `destructiveColor`, con `red`.
 - **"Annulla" non chiude durante l'eliminazione.** Se chiudesse, un errore arrivato dopo non
   avrebbe un posto dove farsi vedere.
@@ -184,7 +188,7 @@ L'hook restituisce i valori di T04, e in più:
 ### La schermata e la lista
 
 - **`index.tsx`** monta due `Alert`, solo quando servono: uno con `ruleToDelete`, uno con
-  `pauseFailure`. Così, mentre una finestra si chiude, non si legge un testo vuoto.
+  `updateFailure`. Così, mentre una finestra si chiude, non si legge un testo vuoto.
 - **`RecurringRuleList`** riceve `onOptionsPress`, `areOptionsDisabled`, `shouldShowOutdatedNotice`,
   `isReloading` e `onRetry`. `renderRule` entra nel componente, perché passa le prime due alla riga.
 - L'avviso della lista è il primo elemento di `ListHeaderComponent`, sopra l'avviso delle 100 righe.
@@ -203,11 +207,11 @@ Le chiavi stanno in `recurringRulesPage.json`.
 | `deleteConfirmation.title` | Eliminare “{{description}}”? | Delete “{{description}}”? |
 | `deleteConfirmation.subtitle` | Non creerà più movimenti. Quelli già creati restano. | It will not create more transactions. The ones already created stay. |
 | `deleteConfirmation.failed` | La ricorrenza non è stata eliminata. Controlla la connessione, poi riprova. | The recurring item was not deleted. Check your connection, then try again. |
-| `pauseFailure.failed.title` | Ricorrenza non aggiornata | The recurring item was not updated |
-| `pauseFailure.failed.subtitle` | Controlla la connessione, poi riprova. | Check your connection, then try again. |
-| `pauseFailure.notFound.title` | Questa ricorrenza non esiste più | This recurring item no longer exists |
-| `pauseFailure.notFound.subtitle` | È già stata eliminata. | It was already deleted. |
-| `pauseFailure.close` | Capito | Got it |
+| `updateFailure.failed.title` | Ricorrenza non aggiornata | The recurring item was not updated |
+| `updateFailure.failed.subtitle` | Controlla la connessione, poi riprova. | Check your connection, then try again. |
+| `updateFailure.notFound.title` | Questa ricorrenza non esiste più | This recurring item no longer exists |
+| `updateFailure.notFound.subtitle` | È già stata eliminata. | It was already deleted. |
+| `closeAlert` | Capito | Got it |
 | `outdatedList.title` | Lista non aggiornata | The list is not up to date |
 
 "Elimina", "Annulla", "Riprova", "Caricamento in corso..." e "Controlla la connessione, poi
@@ -255,7 +259,7 @@ da scrivere è quello della pausa:** prova anche la sostituzione del menu.
 | Durante una pausa i pulsanti "…" di tutte le righe sono spenti. Alla fine si riaccendono | Non passare `areOptionsDisabled` |
 | "Cancel" durante l'eliminazione non chiude la finestra | Togliere il controllo in `handleDeleteCancel` |
 | Se l'azione riesce e la lista non si rilegge, le righe restano con l'avviso. "Retry" mostra la lista nuova | `refetchMissing` in "Retry" |
-| Se falliscono scrittura e rilettura si legge solo il primo avviso. Dopo la chiusura si legge il secondo. Tre casi: pausa con errore 500, pausa senza rete, eliminazione con errore 500 | Togliere `!pauseFailure`, `isPaused` o `!ruleToDelete`, uno per caso |
+| Se falliscono scrittura e rilettura si legge solo il primo avviso. Dopo la chiusura si legge il secondo. Tre casi: pausa con errore 500, pausa senza rete, eliminazione con errore 500 | Togliere `!updateFailure`, `isPaused` o `!ruleToDelete`, uno per caso |
 | Una scheda vuota che non si aggiorna non dice "No recurring items" | Mostrare sempre `EmptyData` |
 | L'aspetto | Nessun test: lo guarda `screen-checker` in T07 |
 

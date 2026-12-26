@@ -16,13 +16,14 @@ interface IRecurringRuleListProps {
   hasHiddenRules: boolean;
   isShowingActiveRules: boolean;
   bottomPadding: number;
+  areOptionsDisabled: boolean;
+  shouldShowOutdatedNotice: boolean;
+  isReloading: boolean;
+  onOptionsPress: (rule: RecurringRuleWithRelations) => void;
+  onRetry: () => void;
 }
 
 const getRuleKey = (rule: RecurringRuleWithRelations) => String(rule.id);
-
-const renderRule: ListRenderItem<RecurringRuleWithRelations> = ({ item }) => (
-  <RecurringRuleCard rule={item} />
-);
 
 export const RecurringRuleList: FC<IRecurringRuleListProps> = ({
   rules,
@@ -30,12 +31,25 @@ export const RecurringRuleList: FC<IRecurringRuleListProps> = ({
   hasHiddenRules,
   isShowingActiveRules,
   bottomPadding,
+  areOptionsDisabled,
+  shouldShowOutdatedNotice,
+  isReloading,
+  onOptionsPress,
+  onRetry,
 }) => {
-  const { t } = useTranslation('recurringRulesPage');
+  const { t } = useTranslation(['recurringRulesPage', 'common']);
 
   const emptySubtitle = isShowingActiveRules
     ? t('empty.activeSubtitle')
     : t('empty.pausedSubtitle');
+
+  const renderRule: ListRenderItem<RecurringRuleWithRelations> = ({ item }) => (
+    <RecurringRuleCard
+      rule={item}
+      onOptionsPress={onOptionsPress}
+      areOptionsDisabled={areOptionsDisabled}
+    />
+  );
 
   return (
     <FlatList
@@ -43,18 +57,37 @@ export const RecurringRuleList: FC<IRecurringRuleListProps> = ({
       keyExtractor={getRuleKey}
       renderItem={renderRule}
       ListHeaderComponent={
-        hasHiddenRules ? (
-          <Text style={styles.hiddenRulesNotice}>
-            {t('hiddenRulesNotice', { shown: rules.length, total: totalRules })}
-          </Text>
-        ) : null
+        <>
+          {shouldShowOutdatedNotice && (
+            <EmptyData
+              variant="inline"
+              title={t('outdatedList.title')}
+              subtitle={t('common:loadError.subtitle')}
+              action={{
+                label: t('common:retry'),
+                onPress: onRetry,
+                isLoading: isReloading,
+              }}
+            />
+          )}
+          {hasHiddenRules && (
+            <Text style={styles.hiddenRulesNotice}>
+              {t('hiddenRulesNotice', {
+                shown: rules.length,
+                total: totalRules,
+              })}
+            </Text>
+          )}
+        </>
       }
       ListEmptyComponent={
-        <EmptyData
-          iconName="sync-outline"
-          title={t('empty.title')}
-          subtitle={emptySubtitle}
-        />
+        shouldShowOutdatedNotice ? null : (
+          <EmptyData
+            iconName="sync-outline"
+            title={t('empty.title')}
+            subtitle={emptySubtitle}
+          />
+        )
       }
       showsVerticalScrollIndicator={false}
       contentContainerStyle={[

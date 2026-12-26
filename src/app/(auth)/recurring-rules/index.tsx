@@ -6,13 +6,14 @@ import { GLOBAL_BORDER_RADIUS } from '@/config/constants';
 import { theme } from '@/config/theme';
 import { LoadStatus } from '@components/common';
 import { RecurringRuleList } from '@components/screens/settings';
+import { Alert } from '@components/ui/Alert';
 import { Header } from '@components/ui/Header';
 import { ScreenContainer } from '@components/ui/ScreenContainer';
 import { SliderBar } from '@components/ui/SliderBar';
 import { useRecurringRulesScreen } from '@hooks/screens/recurringRules';
 
 export default function RecurringRulesScreen() {
-  const { t } = useTranslation('recurringRulesPage');
+  const { t } = useTranslation(['recurringRulesPage', 'common']);
 
   const {
     tabs,
@@ -22,8 +23,19 @@ export default function RecurringRulesScreen() {
     hasHiddenRules,
     loadState,
     bottomTabHeight,
+    ruleToDelete,
+    hasDeleteFailed,
+    isDeleting,
+    updateFailure,
+    isWriting,
+    shouldShowOutdatedNotice,
+    isReloading,
     handleTabChange,
-    handleRetryLoad,
+    handleRetry,
+    handleOptionsPress,
+    handleUpdateFailureClose,
+    handleDeleteConfirm,
+    handleDeleteCancel,
   } = useRecurringRulesScreen();
 
   return (
@@ -42,7 +54,7 @@ export default function RecurringRulesScreen() {
 
       <View style={styles.listContainer}>
         {loadState !== 'ready' ? (
-          <LoadStatus state={loadState} onRetry={handleRetryLoad} />
+          <LoadStatus state={loadState} onRetry={handleRetry} />
         ) : (
           <RecurringRuleList
             rules={rules}
@@ -50,9 +62,45 @@ export default function RecurringRulesScreen() {
             hasHiddenRules={hasHiddenRules}
             isShowingActiveRules={isShowingActiveRules}
             bottomPadding={bottomTabHeight}
+            areOptionsDisabled={isWriting}
+            shouldShowOutdatedNotice={shouldShowOutdatedNotice}
+            isReloading={isReloading}
+            onOptionsPress={handleOptionsPress}
+            onRetry={handleRetry}
           />
         )}
       </View>
+
+      {ruleToDelete && (
+        <Alert
+          visible
+          destructive
+          title={t('deleteConfirmation.title', {
+            description: ruleToDelete.description,
+          })}
+          subtitle={
+            hasDeleteFailed
+              ? t('deleteConfirmation.failed')
+              : t('deleteConfirmation.subtitle')
+          }
+          primaryButtonText={
+            isDeleting ? t('common:loading') : t('common:delete')
+          }
+          secondaryButtonText={t('common:cancel')}
+          onPrimaryPress={handleDeleteConfirm}
+          onSecondaryPress={handleDeleteCancel}
+        />
+      )}
+
+      {updateFailure && (
+        <Alert
+          visible
+          title={t(`updateFailure.${updateFailure}.title`)}
+          subtitle={t(`updateFailure.${updateFailure}.subtitle`)}
+          primaryButtonText={t('updateFailure.closeAlert')}
+          onPrimaryPress={handleUpdateFailureClose}
+        />
+      )}
     </ScreenContainer>
   );
 }
