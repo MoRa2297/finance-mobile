@@ -1,11 +1,9 @@
 import React from 'react';
-import * as eva from '@eva-design/eva';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { ApplicationProvider, IconRegistry } from '@ui-kitten/components';
-import { EvaIconsPack } from '@ui-kitten/eva-icons';
 import { SheetManager } from 'react-native-actions-sheet';
 
 import '@/i18n';
+import { UiKittenProviders } from '@/test/ui-kitten-providers';
 import { RecurrenceSelector } from './RecurrenceSelector';
 
 describe('RecurrenceSelector', () => {
@@ -15,19 +13,16 @@ describe('RecurrenceSelector', () => {
       .mockResolvedValueOnce(undefined);
     const onChange = jest.fn();
     render(
-      <>
-        <IconRegistry icons={EvaIconsPack} />
-        <ApplicationProvider {...eva} theme={eva.dark}>
-          <RecurrenceSelector
-            values={{
-              recurrent: true,
-              frequency: 'MONTHLY',
-              endDate: '05-03-2026',
-            }}
-            onChange={onChange}
-          />
-        </ApplicationProvider>
-      </>,
+      <UiKittenProviders>
+        <RecurrenceSelector
+          values={{
+            recurrent: true,
+            frequency: 'MONTHLY',
+            endDate: '05-03-2026',
+          }}
+          onChange={onChange}
+        />
+      </UiKittenProviders>,
     );
 
     await act(async () => {

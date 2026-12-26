@@ -19,7 +19,10 @@
 - App: i tipi di `fromAccount` e `toAccount` promettono colore, banca e tipo di conto, ma l'API non li manda (`RecurrencyRule.ts:22-23`).
 - App: la lista delle spese scrive "12.99 €", la Home "12,99 €". Serve un formato solo.
 - App: nessun servizio controlla la forma delle risposte dell'API quando arrivano. Riguarda tutti i servizi.
+- App: la cornice con il bordo alto arrotondato è ripetuta in più schermate (`categories.tsx`, dettagli e moduli di conti e carte). Serve un componente solo.
+- Per T07: guardare su un telefono un importo sopra mille. Node scrive "1900,00 €", senza il punto.
 - Per T05: un test prova che una pausa con risposta 404 rilegge la lista. T02 lo fa, ma senza test.
+- Per il dev: su Android un campo di testo pieno forse dice solo il contenuto, senza il nome (dedotto dal codice di React Native). Da sentire con TalkBack.
 
 ## 🅿️ Parcheggiato
 

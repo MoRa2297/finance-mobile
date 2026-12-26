@@ -1,7 +1,4 @@
-import * as eva from '@eva-design/eva';
 import { render, screen } from '@testing-library/react-native';
-import { ApplicationProvider, IconRegistry } from '@ui-kitten/components';
-import { EvaIconsPack } from '@ui-kitten/eva-icons';
 
 import HomeScreen from '@/app/(auth)/(tabs)/index';
 import BankAccountsScreen from '@/app/(auth)/bank-accounts/index';
@@ -10,6 +7,7 @@ import '@/i18n';
 import { useUIStore } from '@/stores';
 import { AppProviders } from './app-providers';
 import { FakeApiFailure, installFakeApi } from './fake-api';
+import { UiKittenProviders } from './ui-kitten-providers';
 
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: '1' }),
@@ -31,14 +29,11 @@ describe('the screens with a balance', () => {
     });
 
     render(
-      <>
-        <IconRegistry icons={EvaIconsPack} />
-        <ApplicationProvider {...eva} theme={eva.dark}>
-          <AppProviders>
-            <Screen />
-          </AppProviders>
-        </ApplicationProvider>
-      </>,
+      <UiKittenProviders>
+        <AppProviders>
+          <Screen />
+        </AppProviders>
+      </UiKittenProviders>,
     );
 
     expect(await screen.findByText('Retry')).toBeTruthy();

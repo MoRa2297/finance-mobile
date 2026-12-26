@@ -67,7 +67,7 @@ prima (dedotto).
 
 ```ts
 // src/utils/field-name.ts
-export const getFieldName = (placeholder: string, value?: string): string =>
+export const getSpokenFieldName = (placeholder: string, value?: string): string =>
   value ? `${placeholder}, ${value}` : placeholder;
 ```
 

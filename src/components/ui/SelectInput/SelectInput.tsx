@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 import { EntityImage } from '@components/ui/EntityImage';
 import { theme } from '@/config/theme';
 import { GLOBAL_BORDER_RADIUS } from '@/config/constants';
+import { getSpokenFieldName } from '@/utils/field-name';
 
 interface SelectInputProps {
   placeholder: string;
@@ -38,7 +39,9 @@ export const SelectInput: React.FC<SelectInputProps> = ({
     <Pressable
       style={[styles.container, disabled && styles.disabled]}
       onPress={onPress}
-      disabled={disabled}>
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={getSpokenFieldName(placeholder, value)}>
       {/* Left Icon */}
       {iconName && (
         <View style={styles.iconContainer}>

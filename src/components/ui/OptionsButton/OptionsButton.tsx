@@ -9,6 +9,7 @@ interface IOptionsButtonProps {
   size?: number;
   color?: string;
   iconName?: string;
+  accessibilityLabel?: string;
 }
 
 export const OptionsButton: FC<IOptionsButtonProps> = ({
@@ -16,8 +17,13 @@ export const OptionsButton: FC<IOptionsButtonProps> = ({
   size = 28,
   color = theme.colors.basic100,
   iconName = 'more-horizontal-outline',
+  accessibilityLabel,
 }) => (
-  <Pressable onPress={onPress} hitSlop={10}>
+  <Pressable
+    onPress={onPress}
+    hitSlop={10}
+    accessibilityRole="button"
+    accessibilityLabel={accessibilityLabel}>
     <Icon name={iconName} color={color} size={size} />
   </Pressable>
 );
