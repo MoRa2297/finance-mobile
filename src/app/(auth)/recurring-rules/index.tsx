@@ -32,6 +32,7 @@ export default function RecurringRulesScreen() {
     isReloading,
     handleTabChange,
     handleRetry,
+    handleOpenForm,
     handleOptionsPress,
     handleUpdateFailureClose,
     handleDeleteConfirm,
@@ -62,9 +63,10 @@ export default function RecurringRulesScreen() {
             hasHiddenRules={hasHiddenRules}
             isShowingActiveRules={isShowingActiveRules}
             bottomPadding={bottomTabHeight}
-            areOptionsDisabled={isWriting}
+            areRulesDisabled={isWriting}
             shouldShowOutdatedNotice={shouldShowOutdatedNotice}
             isReloading={isReloading}
+            onRulePress={handleOpenForm}
             onOptionsPress={handleOptionsPress}
             onRetry={handleRetry}
           />
@@ -97,7 +99,7 @@ export default function RecurringRulesScreen() {
           visible
           title={t(`updateFailure.${updateFailure}.title`)}
           subtitle={t(`updateFailure.${updateFailure}.subtitle`)}
-          primaryButtonText={t('updateFailure.closeAlert')}
+          primaryButtonText={t('closeAlert')}
           onPrimaryPress={handleUpdateFailureClose}
         />
       )}

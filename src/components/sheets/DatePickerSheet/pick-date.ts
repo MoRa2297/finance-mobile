@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { SheetManager } from 'react-native-actions-sheet';
 
-import { DISPLAY_DATE_FORMAT } from '@/utils';
+import { DISPLAY_DATE_FORMAT, getYearRange } from '@/utils';
 import type { IYearRange } from '@/utils';
 
 interface IPickDateOptions {
@@ -30,4 +30,15 @@ export const pickDate = async ({
     .month(parseInt(pickedParts.month) - 1)
     .date(parseInt(pickedParts.day))
     .format(DISPLAY_DATE_FORMAT);
+};
+
+export const pickEndDate = (
+  currentEndDate: string | null,
+): Promise<string | null> => {
+  const oneMonthFromToday = dayjs().add(1, 'month').format(DISPLAY_DATE_FORMAT);
+
+  return pickDate({
+    initialDate: currentEndDate || oneMonthFromToday,
+    years: getYearRange({ yearsBack: 0, yearsAhead: 14 }),
+  });
 };

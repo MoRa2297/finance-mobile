@@ -16,9 +16,10 @@ interface IRecurringRuleListProps {
   hasHiddenRules: boolean;
   isShowingActiveRules: boolean;
   bottomPadding: number;
-  areOptionsDisabled: boolean;
+  areRulesDisabled: boolean;
   shouldShowOutdatedNotice: boolean;
   isReloading: boolean;
+  onRulePress: (rule: RecurringRuleWithRelations) => void;
   onOptionsPress: (rule: RecurringRuleWithRelations) => void;
   onRetry: () => void;
 }
@@ -31,9 +32,10 @@ export const RecurringRuleList: FC<IRecurringRuleListProps> = ({
   hasHiddenRules,
   isShowingActiveRules,
   bottomPadding,
-  areOptionsDisabled,
+  areRulesDisabled,
   shouldShowOutdatedNotice,
   isReloading,
+  onRulePress,
   onOptionsPress,
   onRetry,
 }) => {
@@ -46,8 +48,9 @@ export const RecurringRuleList: FC<IRecurringRuleListProps> = ({
   const renderRule: ListRenderItem<RecurringRuleWithRelations> = ({ item }) => (
     <RecurringRuleCard
       rule={item}
+      onPress={onRulePress}
       onOptionsPress={onOptionsPress}
-      areOptionsDisabled={areOptionsDisabled}
+      isDisabled={areRulesDisabled}
     />
   );
 

@@ -1,0 +1,1 @@
+export { FixedRuleDetails } from './FixedRuleDetails';

@@ -20,6 +20,7 @@ const OTHER_ROUTES = [
   'bank-cards/bank-card-detail',
   'bank-cards/bank-card-form',
   'recurring-rules/index',
+  'recurring-rules/recurring-rule-form',
 ];
 
 const startAppAt = (initialUrl: string) =>

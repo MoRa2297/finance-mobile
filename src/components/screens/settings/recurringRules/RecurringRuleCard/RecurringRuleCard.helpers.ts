@@ -1,10 +1,11 @@
 import type { RecurringRuleWithRelations } from '@/types';
+import { toCalendarDay } from '@/utils';
 
 /** `today` is a calendar day, YYYY-MM-DD. The end date is the last active day. */
 export const isRuleEnded = (
   { endDate }: Pick<RecurringRuleWithRelations, 'endDate'>,
   today: string,
-): boolean => endDate !== null && endDate.slice(0, 10) < today;
+): boolean => endDate !== null && toCalendarDay(endDate) < today;
 
 export const isAccountMissing = (rule: RecurringRuleWithRelations): boolean =>
   rule.type === 'TRANSFER'

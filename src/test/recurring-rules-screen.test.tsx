@@ -1,130 +1,36 @@
 import { onlineManager } from '@tanstack/react-query';
-import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
-import { Slot } from 'expo-router';
-import { renderRouter, screen } from 'expo-router/testing-library';
-import { ActionSheetIOS, ActivityIndicator } from 'react-native';
+import { fireEvent, waitFor, within } from '@testing-library/react-native';
+import { screen } from 'expo-router/testing-library';
+import { ActivityIndicator } from 'react-native';
 
-import SettingsScreen from '@/app/(auth)/(tabs)/settings';
-import RecurringRulesScreen from '@/app/(auth)/recurring-rules/index';
-import '@/i18n';
-import type { RecurringRuleWithRelations } from '@/types';
-import { AppProviders } from './app-providers';
-import { FakeApiFailure, getWrites, installFakeApi } from './fake-api';
-import type { IFakeRequest } from './fake-api';
-import { UiKittenProviders } from './ui-kitten-providers';
+import {
+  buildBankAccount,
+  buildCategory,
+  buildRule,
+} from './build-recurring-rule';
+import {
+  FakeApiFailure,
+  getWrites,
+  holdAnswer,
+  installFakeApi,
+} from './fake-api';
+import {
+  chooseOption,
+  getSpokenElement,
+  LIST_URL,
+  openScreenAt,
+  serveRules,
+  waitForPendingAnswers,
+} from './recurring-rules-app';
 
-type TElement = ReturnType<typeof screen.getByText>;
-
-const LIST_URL = '/recurring-rules';
 const DELETE_QUESTION = 'Delete “Rent”?';
 const DELETE_FAILURE =
   'The recurring item was not deleted. Check your connection, then try again.';
 const UPDATE_FAILURE = 'The recurring item was not updated';
 const OUTDATED_NOTICE = 'The list is not up to date';
 
-const buildRule = (overrides: object) =>
-  ({
-    id: 1,
-    type: 'EXPENSE',
-    description: 'Rent',
-    amount: 750,
-    frequency: 'MONTHLY',
-    isActive: true,
-    endDate: null,
-    category: { name: 'Home' },
-    bankAccount: { id: 1, name: 'Main' },
-    card: null,
-    fromAccount: null,
-    toAccount: null,
-    ...overrides,
-  }) as RecurringRuleWithRelations;
-
 const RENT = buildRule({ id: 1, description: 'Rent' });
 const GYM = buildRule({ id: 2, description: 'Gym' });
-
-/** Keeps the rules as the API does. `beforeAnswer` can fail, or wait. */
-const serveRules = (
-  savedRules: RecurringRuleWithRelations[],
-  beforeAnswer: (request: IFakeRequest) => unknown = () => undefined,
-) => {
-  let currentRules = savedRules;
-
-  const listRules = (params: IFakeRequest['params']) => {
-    const rules = currentRules.filter(
-      ({ isActive }) => isActive === params?.isActive,
-    );
-    return {
-      data: rules.slice(0, params?.limit as number | undefined),
-      meta: { total: rules.length },
-    };
-  };
-
-  return installFakeApi(async request => {
-    const { method, url, params, body } = request;
-    await beforeAnswer(request);
-    if (url === '/recurring') return listRules(params);
-
-    const rule = currentRules.find(({ id }) => url === `/recurring/${id}`);
-    if (!rule) throw new FakeApiFailure(404);
-
-    const otherRules = currentRules.filter(({ id }) => id !== rule.id);
-    currentRules =
-      method === 'delete'
-        ? otherRules
-        : [...otherRules, Object.assign({}, rule, body)];
-    return rule;
-  });
-};
-
-const openScreenAt = (initialUrl: string) =>
-  renderRouter(
-    {
-      _layout: () => (
-        <UiKittenProviders>
-          <AppProviders>
-            <Slot />
-          </AppProviders>
-        </UiKittenProviders>
-      ),
-      '(auth)/(tabs)/settings': SettingsScreen,
-      '(auth)/recurring-rules/index': RecurringRulesScreen,
-    },
-    { initialUrl },
-  );
-
-/** The element that a screen reader reads when it reaches this text. */
-const getSpokenElement = (text: string): TElement => {
-  let element: TElement | null = screen.getByText(text).parent;
-  while (element && !element.props.accessible) element = element.parent;
-  if (!element) throw new Error(`"${text}" is not inside a single element`);
-  return element;
-};
-
-/** Opens the menu of a rule and chooses the option with this text. */
-const chooseOption = async (description: string, option: string) => {
-  jest
-    .spyOn(ActionSheetIOS, 'showActionSheetWithOptions')
-    .mockImplementationOnce(({ options }, onSelect) => {
-      const index = options.indexOf(option);
-      if (index === -1) throw new Error(`"${option}" is not in the menu`);
-      onSelect(index);
-    });
-
-  fireEvent.press(await screen.findByLabelText(`Actions for ${description}`));
-};
-
-/** An answer that waits until the test lets it go. */
-const holdAnswer = () => {
-  let release: () => void = () => undefined;
-  const released = new Promise<void>(resolve => {
-    release = resolve;
-  });
-  return { released, release: () => act(async () => release()) };
-};
-
-// `renderRouter` turns on the fake timers, so the time moves by hand.
-const waitForPendingAnswers = () =>
-  act(() => jest.advanceTimersByTimeAsync(50));
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -229,43 +135,45 @@ describe('the list of the recurring rules', () => {
 
   it.each([
     {
-      rule: {
+      rule: buildRule({
         type: 'EXPENSE',
         description: 'Rent',
         amount: 12.99,
-        category: { name: 'Home' },
-      },
+        frequency: 'MONTHLY',
+        category: buildCategory({ name: 'Home' }),
+      }),
       details: 'Every month · Home',
       amountText: '-12,99 €',
     },
     {
-      rule: {
+      rule: buildRule({
         type: 'INCOME',
         description: 'Salary',
         amount: 1200,
-        category: { name: 'Work' },
-      },
+        frequency: 'MONTHLY',
+        category: buildCategory({ name: 'Work' }),
+      }),
       details: 'Every month · Work',
       amountText: '+1200,00 €',
     },
     {
-      rule: {
+      rule: buildRule({
         type: 'TRANSFER',
         description: 'Savings',
         amount: 50,
         frequency: 'WEEKLY',
         category: null,
         bankAccount: null,
-        fromAccount: { id: 1, name: 'Main' },
-        toAccount: { id: 2, name: 'Savings account' },
-      },
+        fromAccount: buildBankAccount({ id: 1, name: 'Main' }),
+        toAccount: buildBankAccount({ id: 2, name: 'Savings account' }),
+      }),
       details: 'Every week · Main → Savings account',
       amountText: '50,00 €',
     },
   ])(
     'shows what the $rule.type "$rule.description" is, how often and how much',
     async ({ rule, details, amountText }) => {
-      serveRules([buildRule(rule)]);
+      serveRules([rule]);
       openScreenAt(LIST_URL);
 
       expect(await screen.findByText(rule.description)).toBeTruthy();
@@ -290,6 +198,7 @@ describe('the list of the recurring rules', () => {
   it('shows together that a rule ended and lost its account and category', async () => {
     serveRules([
       buildRule({
+        frequency: 'MONTHLY',
         endDate: '2020-01-31T00:00:00.000Z',
         bankAccount: null,
         category: null,

@@ -2,12 +2,10 @@ import React, { FC, useCallback } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SheetManager } from 'react-native-actions-sheet';
-import dayjs from 'dayjs';
 
 import { Frequency } from '@/types';
-import { DISPLAY_DATE_FORMAT, getYearRange } from '@/utils';
 import { getFrequencyTextKey } from '@/utils/frequency-text-key';
-import { pickDate } from '@components/sheets/DatePickerSheet/pick-date';
+import { pickEndDate } from '@components/sheets/DatePickerSheet/pick-date';
 import { SelectInput } from '@components/ui/SelectInput';
 import { SwitchInput } from '@components/ui/SwitchInput';
 import { DateInputField } from '@components/ui/DateInputField';
@@ -50,11 +48,7 @@ export const RecurrenceSelector: FC<RecurrenceSelectorProps> = ({
   }, [values, onChange]);
 
   const handleOpenEndDatePicker = useCallback(async () => {
-    const pickedDate = await pickDate({
-      initialDate:
-        values.endDate || dayjs().add(1, 'month').format(DISPLAY_DATE_FORMAT),
-      years: getYearRange({ yearsBack: 0, yearsAhead: 14 }),
-    });
+    const pickedDate = await pickEndDate(values.endDate);
     if (pickedDate) onChange({ ...values, endDate: pickedDate });
   }, [values, onChange]);
 

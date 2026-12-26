@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { useActionSheet } from '@expo/react-native-action-sheet';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { ROUTES } from '@/config/constants';
 import { theme } from '@/config/theme';
 import { useActionSheetStyles } from '@/hooks';
 import { useUIStore } from '@/stores';
 import { useRecurringRules, useUpdateRecurringRule } from '@/stores/recurring';
 import type { RecurringRuleWithRelations } from '@/types';
-import { isNotFoundError } from '@/utils/api-error';
 import { getLoadState } from '@/utils/load-state';
+import { getUpdateFailure } from './update-failure';
 import { useRecurringRuleDeletion } from './useRecurringRuleDeletion';
-
-type TUpdateFailure = 'notFound' | 'failed';
 
 const ACTIVE_TAB = 'active';
 const PAUSED_TAB = 'paused';
@@ -21,13 +21,9 @@ const TABS = [
   { title: 'recurringRulesPage:tabs.paused', value: PAUSED_TAB },
 ];
 
-const getUpdateFailure = (error: unknown): TUpdateFailure | null => {
-  if (!error) return null;
-  return isNotFoundError(error) ? 'notFound' : 'failed';
-};
-
 export const useRecurringRulesScreen = () => {
   const { t } = useTranslation(['recurringRulesPage', 'common']);
+  const router = useRouter();
   const { showActionSheetWithOptions } = useActionSheet();
   const actionSheetStyles = useActionSheetStyles();
   const bottomTabHeight = useUIStore(state => state.bottomTabHeight);
@@ -66,6 +62,12 @@ export const useRecurringRulesScreen = () => {
   const handleTabChange = (tab: string) => setSelectedTab(tab);
   const handleRetry = () => rulesQuery.refetch();
 
+  const handleOpenForm = (rule: RecurringRuleWithRelations) =>
+    router.push({
+      pathname: ROUTES.RECURRING_RULE_FORM,
+      params: { id: rule.id },
+    });
+
   const handlePauseToggle = (rule: RecurringRuleWithRelations) =>
     updateRule.mutate({ id: rule.id, payload: { isActive: !rule.isActive } });
 
@@ -79,16 +81,22 @@ export const useRecurringRulesScreen = () => {
     showActionSheetWithOptions(
       {
         title: rule.description,
-        options: [pauseOrResume, t('common:delete'), t('common:cancel')],
-        cancelButtonIndex: 2,
-        destructiveButtonIndex: 1,
+        options: [
+          t('common:edit'),
+          pauseOrResume,
+          t('common:delete'),
+          t('common:cancel'),
+        ],
+        cancelButtonIndex: 3,
+        destructiveButtonIndex: 2,
         destructiveColor: theme.colors.red,
         titleTextStyle: { color: theme.colors.textHint },
         ...actionSheetStyles,
       },
       selectedIndex => {
-        if (selectedIndex === 0) handlePauseToggle(rule);
-        if (selectedIndex === 1) openDeleteConfirmation(rule);
+        if (selectedIndex === 0) handleOpenForm(rule);
+        if (selectedIndex === 1) handlePauseToggle(rule);
+        if (selectedIndex === 2) openDeleteConfirmation(rule);
       },
     );
   };
@@ -110,6 +118,7 @@ export const useRecurringRulesScreen = () => {
     isReloading,
     handleTabChange,
     handleRetry,
+    handleOpenForm,
     handleOptionsPress,
     handleUpdateFailureClose,
     handleDeleteConfirm,

@@ -13,7 +13,7 @@ import { TransactionFormTypes } from '@/types';
 import { pickDate } from '@components/sheets/DatePickerSheet/pick-date';
 import { RecurrenceValues } from '@components/ui/RecurrenceSelector/RecurrenceSelector';
 import { DISPLAY_DATE_FORMAT, getYearRange, parseDateToDisplay } from '@/utils';
-import { amountSchema, toAmountText } from '@/utils/amount';
+import { amountAboveZeroSchema, toAmountText } from '@/utils/amount';
 import { getLoadState, refetchMissing } from '@/utils/load-state';
 import { buildRecurrenceFromTransaction } from './helpers';
 
@@ -93,10 +93,10 @@ export const useTransactionForm = () => {
   const validationSchema = useMemo(
     () =>
       Yup.object({
-        money: amountSchema({
+        money: amountAboveZeroSchema({
           required: t('transactionPage:errors.moneyRequired'),
           invalid: t('validation:amount'),
-        }).moreThan(0, t('transactionPage:errors.moneyRequired')),
+        }),
         description: Yup.string()
           .trim()
           .required(t('transactionPage:errors.descriptionRequired')),

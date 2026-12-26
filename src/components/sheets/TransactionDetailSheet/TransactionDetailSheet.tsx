@@ -15,6 +15,7 @@ import { StatusPill } from './StatusPill';
 import { DetailCard } from './DetailCard';
 import { NoteCard } from './NoteCard';
 import { TransactionFormTypes } from '@/types';
+import { toCalendarDay } from '@/utils';
 
 export const TransactionDetailSheet: FC<
   SheetProps<'transaction-detail-sheet'>
@@ -81,7 +82,7 @@ export const TransactionDetailSheet: FC<
             {transaction.amount.toFixed(2)} €
           </Text>
           <Text style={styles.date}>
-            {dayjs(transaction.date.slice(0, 10)).format('DD MMMM YYYY')}
+            {dayjs(toCalendarDay(transaction.date)).format('DD MMMM YYYY')}
           </Text>
         </View>
 

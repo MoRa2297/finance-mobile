@@ -33,10 +33,38 @@
     "notFound": {
       "title": "Questa ricorrenza non esiste più",
       "subtitle": "È già stata eliminata."
-    },
-    "closeAlert": "Capito"
+    }
   },
+  "closeAlert": "Capito",
   "outdatedList": {
     "title": "Lista non aggiornata"
+  },
+  "form": {
+    "amount": "Importo, in euro",
+    "description": "Descrizione",
+    "category": "Categoria",
+    "endDate": "Data di fine",
+    "note": "Nota",
+    "fixed": {
+      "title": "Non si possono cambiare",
+      "type": "Tipo",
+      "transfer": "Trasferimento",
+      "startDate": "Inizio",
+      "account": "Conto",
+      "card": "Carta",
+      "noCard": "Nessuna",
+      "fromAccount": "Dal conto",
+      "toAccount": "Al conto"
+    },
+    "errors": {
+      "description": "Scrivi una descrizione.",
+      "category": "Scegli una categoria.",
+      "endDate": "La data di fine non può venire prima dell'inizio."
+    },
+    "notSaved": "Ricorrenza non salvata",
+    "saveFailure": {
+      "failed": "Controlla la connessione, poi riprova.",
+      "notFound": "La ricorrenza o la sua categoria non esiste più. Scegli un'altra categoria, o torna alla lista."
+    }
   }
 }

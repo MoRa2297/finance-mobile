@@ -115,7 +115,7 @@ src/
 
 | File | Responsabilità | Esporta |
 | --- | --- | --- |
-| `RecurringRuleCard.helpers.ts` | Che cosa mostra la riga: è terminata, che cosa manca, la categoria o i due conti. Il giorno di oggi arriva come parametro | `isRuleEnded`, `isAccountMissing`, `isCategoryMissing`, `getCategoryOrAccounts` |
+| `RecurringRuleCard.helpers.ts` | Che cosa mostra la riga: è terminata, che cosa manca, la categoria o i due conti. Il giorno di oggi arriva come parametro | `isRuleEnded`, `isAccountMissing`, `isCategoryMissing`, `getCategoryOrAccountsText` |
 | `transaction-type-look.ts` | Colore, segno e icona generica di entrate, uscite e trasferimenti. Sceglie anche icona e sfondo da tipo e categoria. Oggi è privato di `ExpenseCard` | `TRANSACTION_TYPE_LOOKS`, `getTransactionIcon` |
 | `amount.ts` | Scrive un importo in euro con due decimali. Oggi il calcolo è privato della Home | `formatEuro` |
 | `frequency-text-key.ts` | Dà la chiave del testo di una frequenza. Oggi lo stesso calcolo è in due file | `getFrequencyTextKey` |
@@ -135,8 +135,8 @@ src/
 | --- | --- | --- |
 | `recurring-rules/index.tsx` | Compone intestazione, schede, lista, conferma di eliminazione e avviso della pausa | niente |
 | `recurring-rules/recurring-rule-form.tsx` | Mostra il caricamento o l'errore, poi il modulo | `id` dall'indirizzo |
-| `RecurringRuleCard.tsx` | Icona, descrizione, importo, frequenza, categoria o conti, etichetta | `rule`, `onPress`, `onOptionsPress`, `areOptionsDisabled`. La riga e il pulsante del menu stanno uno accanto all'altro, non uno dentro l'altro |
-| `RecurringRuleList.tsx` | Le righe, l'avviso oltre 100, l'avviso della lista non aggiornata, il testo della lista vuota | `rules`, `totalRules`, `hasHiddenRules`, `isShowingActiveRules`, `bottomPadding`, `onRulePress`, `onOptionsPress`, `areOptionsDisabled`, `shouldShowOutdatedNotice`, `isReloading`, `onRetry` |
+| `RecurringRuleCard.tsx` | Icona, descrizione, importo, frequenza, categoria o conti, etichetta | `rule`, `onPress`, `onOptionsPress`, `areRulesDisabled`. La riga e il pulsante del menu stanno uno accanto all'altro, non uno dentro l'altro |
+| `RecurringRuleList.tsx` | Le righe, l'avviso oltre 100, l'avviso della lista non aggiornata, il testo della lista vuota | `rules`, `ruleCountInTab`, `hasRulesBeyondLimit`, `isShowingActiveRules`, `bottomPadding`, `onRulePress`, `onOptionsPress`, `areRulesDisabled`, `shouldShowOutdatedNotice`, `isRefetching`, `onRetry` |
 | `RecurringRuleForm.tsx` | Intestazione, sei campi, il riquadro, "Salva" e l'avviso | `rule` |
 | `FixedRuleDetails.tsx` | Tipo, data di inizio, conto e carta, solo in lettura. Un trasferimento mostra i due conti. Un conto che manca si legge "Conto eliminato" | `rule` |
 
@@ -185,7 +185,7 @@ importano altro, quindi non c'è un ciclo.
 | Ci sono più di 100 ricorrenze | Un avviso sopra la lista: ne mostra 100 | `meta.total` della risposta |
 | La pausa non riesce | Un avviso. La riga resta dove era | `useRecurringRulesScreen` |
 | L'eliminazione non riesce | L'errore nella finestra di conferma, che resta aperta | `useRecurringRuleDeletion` |
-| La ricorrenza non esiste più (404) | In eliminazione: vale come eliminata. In pausa: avviso, poi la lista si aggiorna | `getStatusCode` |
+| La ricorrenza non esiste più (404) | In eliminazione: vale come eliminata. In pausa: avviso, poi la lista si aggiorna | `isNotFoundError` |
 | L'azione riesce, ma la lista non si ricarica | Un avviso. La lista vecchia resta, con "Riprova" | `useRecurringRulesScreen` |
 | Nel modulo manca la categoria, perché è stata eliminata | Il campo è vuoto e obbligatorio, solo per entrate e uscite | `useRecurringRuleForm` |
 | Al salvataggio l'API risponde 404 | Un avviso: la ricorrenza o la categoria non esiste più | `useRecurringRuleForm` |

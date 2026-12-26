@@ -1,3 +1,4 @@
+import { act } from '@testing-library/react-native';
 import { AxiosError } from 'axios';
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
@@ -56,3 +57,12 @@ export const installFakeApi = (
 
 export const getWrites = (requests: IFakeRequest[]): IFakeRequest[] =>
   requests.filter(({ method }) => method !== 'get');
+
+/** An answer that waits until the test lets it go. */
+export const holdAnswer = () => {
+  let release: () => void = () => undefined;
+  const released = new Promise<void>(resolve => {
+    release = resolve;
+  });
+  return { released, release: () => act(async () => release()) };
+};

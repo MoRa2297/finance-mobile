@@ -24,3 +24,8 @@ export const amountSchema = (messages: { required: string; invalid: string }) =>
     .transform((_value, originalValue) => parseAmount(String(originalValue)))
     .typeError(messages.invalid)
     .required(messages.required);
+
+export const amountAboveZeroSchema = (messages: {
+  required: string;
+  invalid: string;
+}) => amountSchema(messages).moreThan(0, messages.required);

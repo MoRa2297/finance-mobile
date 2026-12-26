@@ -103,6 +103,7 @@ export default function AuthLayout() {
       <Stack.Screen name="bank-cards/bank-card-form" />
 
       <Stack.Screen name="recurring-rules/index" />
+      <Stack.Screen name="recurring-rules/recurring-rule-form" />
     </Stack>
   );
 }

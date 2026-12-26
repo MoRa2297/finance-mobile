@@ -1,5 +1,5 @@
 import React, { FC } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@ui-kitten/components';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
@@ -24,8 +24,9 @@ import {
 
 interface IRecurringRuleCardProps {
   rule: RecurringRuleWithRelations;
+  onPress: (rule: RecurringRuleWithRelations) => void;
   onOptionsPress: (rule: RecurringRuleWithRelations) => void;
-  areOptionsDisabled: boolean;
+  isDisabled: boolean;
 }
 
 interface IMissingLabelProps {
@@ -45,8 +46,9 @@ const MissingLabel: FC<IMissingLabelProps> = ({ text }) => (
 
 export const RecurringRuleCard: FC<IRecurringRuleCardProps> = ({
   rule,
+  onPress,
   onOptionsPress,
-  areOptionsDisabled,
+  isDisabled,
 }) => {
   const { t } = useTranslation(['recurringRulesPage', 'transactionPage']);
 
@@ -58,7 +60,11 @@ export const RecurringRuleCard: FC<IRecurringRuleCardProps> = ({
 
   return (
     <View style={styles.row}>
-      <View accessible style={styles.container}>
+      <Pressable
+        accessibilityRole="button"
+        style={styles.container}
+        disabled={isDisabled}
+        onPress={() => onPress(rule)}>
         <View style={[styles.iconContainer, { backgroundColor }]}>
           <Icon name={iconName} color={theme.colors.basic100} size={26} />
         </View>
@@ -91,11 +97,11 @@ export const RecurringRuleCard: FC<IRecurringRuleCardProps> = ({
         <Text style={[styles.amount, { color: amountColor }]}>
           {`${amountPrefix}${formatEuro(rule.amount)}`}
         </Text>
-      </View>
+      </Pressable>
 
       <OptionsButton
         onPress={() => onOptionsPress(rule)}
-        disabled={areOptionsDisabled}
+        disabled={isDisabled}
         accessibilityLabel={t('recurringRulesPage:optionsLabel', {
           description: rule.description,
         })}

@@ -33,7 +33,7 @@ Stati: 🔲 da pianificare · 📝 pianificato · 🚧 in corso · ✅ fatto · 
 
 | Compito | Dipende da | Stato | Decisione chiave |
 | --- | --- | --- | --- |
-| T06 · Il modulo di modifica: sei campi, riquadro in sola lettura, controlli, salvataggio | T05 | 📝 | I tre controlli che l'API non fa stanno qui. L'indirizzo del modulo, il tocco sulla riga e "Modifica" nascono qui |
+| T06 · Il modulo di modifica: sei campi, riquadro in sola lettura, controlli, salvataggio | T05 | ✅ | I tre controlli che l'API non fa stanno qui. L'indirizzo del modulo, il tocco sulla riga e "Modifica" nascono qui |
 | T07 · Prova su un simulatore con l'API vera, e confronto con i disegni | T06, PR 42 dell'API | 🔲 | La fa `screen-checker`. VoiceOver resta una prova del dev sul suo telefono |
 
 ## Ordine di esecuzione

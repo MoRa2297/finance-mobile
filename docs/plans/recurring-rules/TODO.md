@@ -24,6 +24,10 @@
 - Per il dev: su Android un campo di testo pieno forse dice solo il contenuto, senza il nome (dedotto dal codice di React Native). Da sentire con TalkBack.
 - App: il cerchio colorato con l'icona è copiato in tre righe (spese, categorie, ricorrenti), con tre misure diverse dell'icona. Le misure sono numeri scritti a mano.
 - **⏳ Per il dev, decisione:** su iPhone nessun menu dell'app si può usare con VoiceOver. La libreria avvolge tutte le voci in un elemento solo (`CustomActionSheet`, `TouchableWithoutFeedback`; visto sul simulatore). Correzione: togliere `useCustomActionSheet` in `src/app/_layout.tsx:38`, una riga. Costo: su iPhone sette menu prendono l'aspetto di iOS, che è anche più vicino al disegno.
+- App: la pagina di un modulo (importo in alto, campi, "Salva") è copiata tra il modulo della carta e quello della ricorrenza.
+- App: il rosso di "Elimina" nei menu c'è solo nelle ricorrenze. Potrebbe stare in `useActionSheetStyles`, ma cambia altri tre menu.
+- App: un indirizzo di modulo senza `id` valido mostra "Riprova", che non può riuscire. Vale per tutti i moduli.
+- App: il modulo delle transazioni usa testi che non esistono in nessuna lingua (`errors.descriptionRequired`, `errors.categoryRequired`, `common:ok`). La persona legge il nome della chiave (dedotto).
 
 ## 🅿️ Parcheggiato
 
