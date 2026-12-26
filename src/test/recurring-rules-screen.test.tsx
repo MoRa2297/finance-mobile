@@ -1,7 +1,7 @@
 import { onlineManager } from '@tanstack/react-query';
 import { fireEvent, waitFor, within } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
-import { ActivityIndicator } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator } from 'react-native';
 
 import {
   buildBankAccount,
@@ -24,8 +24,7 @@ import {
 } from './recurring-rules-app';
 
 const DELETE_QUESTION = 'Delete “Rent”?';
-const DELETE_FAILURE =
-  'The recurring item was not deleted. Check your connection, then try again.';
+const DELETE_FAILURE = 'The recurring item was not deleted. Try again later.';
 const UPDATE_FAILURE = 'The recurring item was not updated';
 const OUTDATED_NOTICE = 'The list is not up to date';
 
@@ -232,6 +231,21 @@ describe('the options of a recurring rule', () => {
     },
   );
 
+  it('marks "Delete" as the dangerous option and "Cancel" as the exit', async () => {
+    const showMenu = jest
+      .spyOn(ActionSheetIOS, 'showActionSheetWithOptions')
+      .mockImplementation(() => undefined);
+    serveRules([RENT]);
+    openScreenAt(LIST_URL);
+
+    fireEvent.press(await screen.findByLabelText('Actions for Rent'));
+
+    const [{ options, destructiveButtonIndex, cancelButtonIndex }] =
+      showMenu.mock.calls[0];
+    expect(options[Number(destructiveButtonIndex)]).toBe('Delete');
+    expect(options[Number(cancelButtonIndex)]).toBe('Cancel');
+  });
+
   it('gives the options to the screen reader outside the rule', async () => {
     serveRules([RENT]);
     openScreenAt(LIST_URL);
@@ -333,6 +347,7 @@ describe('the options of a recurring rule', () => {
     expect(
       await screen.findByText('This recurring item no longer exists'),
     ).toBeTruthy();
+    expect(screen.getByText('It was already deleted.')).toBeTruthy();
     await waitFor(() => expect(screen.queryByText('Rent')).toBeNull());
   });
 
@@ -348,6 +363,51 @@ describe('the options of a recurring rule', () => {
 
     await waitFor(() => expect(screen.queryByText(UPDATE_FAILURE)).toBeNull());
     expect(screen.getByText('Rent')).toBeTruthy();
+  });
+
+  it.each([
+    {
+      failure: 'the API answers with an error',
+      failWrite: () => {
+        throw new FakeApiFailure(500);
+      },
+      advice: 'Try again later.',
+    },
+    {
+      failure: 'no answer arrives',
+      failWrite: () => {
+        throw new Error('No network');
+      },
+      advice: 'Check your connection, then try again.',
+    },
+  ])(
+    'says "$advice" when $failure to a pause',
+    async ({ failWrite, advice }) => {
+      serveRules([RENT], ({ method }) => {
+        if (method === 'put') failWrite();
+      });
+      openScreenAt(LIST_URL);
+
+      await chooseOption('Rent', 'Pause');
+
+      expect(await screen.findByText(advice)).toBeTruthy();
+    },
+  );
+
+  it('says to check the connection when no answer arrives to a deletion', async () => {
+    serveRules([RENT], ({ method }) => {
+      if (method === 'delete') throw new Error('No network');
+    });
+    openScreenAt(LIST_URL);
+    await chooseOption('Rent', 'Delete');
+
+    fireEvent.press(screen.getByText('Delete'));
+
+    expect(
+      await screen.findByText(
+        'The recurring item was not deleted. Check your connection, then try again.',
+      ),
+    ).toBeTruthy();
   });
 
   it('sends one deletion when the person taps again during the wait', async () => {

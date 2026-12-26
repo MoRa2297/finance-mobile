@@ -24,7 +24,7 @@ export default function RecurringRulesScreen() {
     loadState,
     bottomTabHeight,
     ruleToDelete,
-    hasDeleteFailed,
+    deleteFailureAdviceKey,
     isDeleting,
     updateFailure,
     isWriting,
@@ -81,8 +81,10 @@ export default function RecurringRulesScreen() {
             description: ruleToDelete.description,
           })}
           subtitle={
-            hasDeleteFailed
-              ? t('deleteConfirmation.failed')
+            deleteFailureAdviceKey
+              ? t('deleteConfirmation.failed', {
+                  advice: t(deleteFailureAdviceKey),
+                })
               : t('deleteConfirmation.subtitle')
           }
           primaryButtonText={
@@ -97,12 +99,8 @@ export default function RecurringRulesScreen() {
       {updateFailure && (
         <Alert
           visible
-          title={t(`updateFailure.${updateFailure}.title`)}
-          subtitle={
-            updateFailure === 'notFound'
-              ? t('updateFailure.notFound.subtitle')
-              : t('common:checkConnection')
-          }
+          title={t(updateFailure.titleKey)}
+          subtitle={t(updateFailure.adviceKey)}
           primaryButtonText={t('closeAlert')}
           onPrimaryPress={handleUpdateFailureClose}
         />

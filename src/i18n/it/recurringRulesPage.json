@@ -23,7 +23,7 @@
   "deleteConfirmation": {
     "title": "Eliminare “{{description}}”?",
     "subtitle": "Non creerà più movimenti. Quelli già creati restano.",
-    "failed": "La ricorrenza non è stata eliminata. Controlla la connessione, poi riprova."
+    "failed": "La ricorrenza non è stata eliminata. {{advice}}"
   },
   "updateFailure": {
     "failed": {

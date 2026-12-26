@@ -23,7 +23,7 @@
   "deleteConfirmation": {
     "title": "Delete “{{description}}”?",
     "subtitle": "It will not create more transactions. The ones already created stay.",
-    "failed": "The recurring item was not deleted. Check your connection, then try again."
+    "failed": "The recurring item was not deleted. {{advice}}"
   },
   "updateFailure": {
     "failed": {

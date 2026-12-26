@@ -4,8 +4,6 @@ import { Text } from '@ui-kitten/components';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 
-import { Icon } from '@/components/ui/Icon';
-import { OptionsButton } from '@/components/ui/OptionsButton';
 import { GLOBAL_BORDER_RADIUS, HORIZONTAL_PADDING } from '@/config/constants';
 import { theme } from '@/config/theme';
 import type { RecurringRuleWithRelations } from '@/types';
@@ -15,6 +13,8 @@ import {
   getTransactionIcon,
   TRANSACTION_TYPE_LOOKS,
 } from '@/utils/transaction-type-look';
+import { Icon } from '@components/ui/Icon';
+import { OptionsButton } from '@components/ui/OptionsButton';
 import {
   getCategoryOrAccountsText,
   isAccountMissing,
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   endedLabel: {
     alignSelf: 'flex-start',
     paddingHorizontal: theme.spacing.sm,
-    paddingVertical: 2,
+    paddingVertical: theme.spacing.xs,
     borderRadius: theme.borderRadius.md,
     backgroundColor: theme.colors.basic800,
   },

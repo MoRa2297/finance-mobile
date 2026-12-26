@@ -103,7 +103,7 @@ notice, and the data that the person wrote in the form stays.
 **Without a network the list shows an error and "Retry", never an endless wait.** A read without a
 network stops and gives no error (TanStack Query 5.97, the library that reads the API). For this
 reason the app also looks at the stopped request (`load-state.ts:25`,
-`useRecurringRulesScreen.ts:50`).
+`useRecurringRulesScreen.ts:63`).
 
 ### Accessibility
 

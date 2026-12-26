@@ -6,6 +6,7 @@ import { SheetManager } from 'react-native-actions-sheet';
 
 import { useUpdateRecurringRule } from '@/stores/recurring';
 import type { RecurringRuleWithRelations } from '@/types';
+import { isNotFoundError } from '@/utils/api-error';
 import { pickEndDate } from '@components/sheets/DatePickerSheet/pick-date';
 import {
   buildRecurringRuleFormSchema,
@@ -13,12 +14,12 @@ import {
 } from './recurring-rule-form-schema';
 import { toFormValues, toUpdatePayload } from './recurring-rule-form-values';
 import type { IRecurringRuleFormValues } from './recurring-rule-form-values';
-import { getUpdateFailure } from './update-failure';
+import { getFailureAdviceKey } from './write-failure-text';
 
-const UPDATE_FAILURE_TEXT_KEYS = {
-  notFound: 'recurringRulesPage:form.updateFailure.notFound',
-  failed: 'common:checkConnection',
-};
+const getSaveFailureAdviceKey = (error: unknown): string =>
+  isNotFoundError(error)
+    ? 'recurringRulesPage:form.updateFailure.notFound'
+    : getFailureAdviceKey(error);
 
 export const useRecurringRuleForm = (rule: RecurringRuleWithRelations) => {
   const { t } = useTranslation();
@@ -32,10 +33,9 @@ export const useRecurringRuleForm = (rule: RecurringRuleWithRelations) => {
   const hasCategoryField = categoryType !== null;
   const isSaving = updateRule.isPending;
 
-  const updateFailure = getUpdateFailure(updateRule.error);
-  const updateFailureText =
-    updateFailure && t(UPDATE_FAILURE_TEXT_KEYS[updateFailure]);
-  const alertReason = validationError ?? updateFailureText;
+  const saveFailureAdvice =
+    updateRule.error && t(getSaveFailureAdviceKey(updateRule.error));
+  const alertReason = validationError ?? saveFailureAdvice;
 
   // Two fast taps must not close the list too.
   const closeForm = () => {

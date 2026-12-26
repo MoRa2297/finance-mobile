@@ -199,6 +199,7 @@ describe('useRecurringRuleForm, on a save', () => {
         throw new FakeApiFailure(500);
       },
       isOnline: true,
+      reason: 'Try again later.',
     },
     {
       failure: 'a missing network',
@@ -206,21 +207,18 @@ describe('useRecurringRuleForm, on a save', () => {
         throw new Error('No network');
       },
       isOnline: false,
+      reason: 'Check your connection, then try again.',
     },
   ])(
-    'keeps the typed data after $failure, and a second save succeeds',
-    async ({ breakSave, isOnline }) => {
+    'says "$reason" after $failure, keeps the typed data, and a second save succeeds',
+    async ({ breakSave, isOnline, reason }) => {
       onlineManager.setOnline(isOnline);
       installFakeApi(breakSave);
       const { result: form } = renderForm();
       await typeDescription(form, 'New rent');
 
       await pressSave(form);
-      await waitFor(() =>
-        expect(form.current.alertReason).toBe(
-          'Check your connection, then try again.',
-        ),
-      );
+      await waitFor(() => expect(form.current.alertReason).toBe(reason));
       expect(form.current.values.description).toBe('New rent');
       expect(mockGoBack).not.toHaveBeenCalled();
 

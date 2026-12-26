@@ -34,11 +34,13 @@
 ### Look and code
 
 - The list of the expenses writes "12.99 €", the Home "12,99 €". The app needs one format.
-- The frame with the rounded top border is repeated in several screens. It needs one component.
+- The frame with the rounded top border is repeated in several screens. It needs one component. Its sizes are written by hand and have no token: 10 above the frame, and 50 beside the tabs (rules, categories, settings).
 - The coloured circle with the icon is copied in three rows (expenses, categories, rules), with three sizes written by hand.
 - The types of `fromAccount` and `toAccount` promise colour, bank and type of account, but the API does not send them (`src/types/RecurrencyRule.ts:25-26`).
 - No service checks the shape of the answers of the API.
-- The second line of the notice of a failed pause has no test (`src/app/(auth)/recurring-rules/index.tsx:101`).
+- A failed read still says "Check your connection" when the server answered with an error (`src/components/common/LoadStatus.tsx:40`, `RecurringRuleList.tsx:68`).
+- A write that the server refuses (400 or 403) says "Try again later", but a new try gives the same answer. No normal use causes it today.
+- The vertical padding of 12 in the row of a rule has no token (`RecurringRuleCard.tsx:125`).
 
 ## ⏳ Open in the API
 

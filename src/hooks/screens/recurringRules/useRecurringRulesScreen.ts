@@ -9,9 +9,10 @@ import { useActionSheetStyles } from '@/hooks';
 import { useUIStore } from '@/stores';
 import { useRecurringRules, useUpdateRecurringRule } from '@/stores/recurring';
 import type { RecurringRuleWithRelations } from '@/types';
+import { isNotFoundError } from '@/utils/api-error';
 import { getLoadState } from '@/utils/load-state';
-import { getUpdateFailure } from './update-failure';
 import { useRecurringRuleDeletion } from './useRecurringRuleDeletion';
+import { getFailureAdviceKey } from './write-failure-text';
 
 const ACTIVE_TAB = 'active';
 const PAUSED_TAB = 'paused';
@@ -20,6 +21,17 @@ const TABS = [
   { title: 'recurringRulesPage:tabs.active', value: ACTIVE_TAB },
   { title: 'recurringRulesPage:tabs.paused', value: PAUSED_TAB },
 ];
+
+const getUpdateFailureKeys = (error: unknown) =>
+  isNotFoundError(error)
+    ? {
+        titleKey: 'recurringRulesPage:updateFailure.notFound.title',
+        adviceKey: 'recurringRulesPage:updateFailure.notFound.subtitle',
+      }
+    : {
+        titleKey: 'recurringRulesPage:updateFailure.failed.title',
+        adviceKey: getFailureAdviceKey(error),
+      };
 
 export const useRecurringRulesScreen = () => {
   const { t } = useTranslation(['recurringRulesPage', 'common']);
@@ -34,7 +46,7 @@ export const useRecurringRulesScreen = () => {
   const {
     ruleToDelete,
     isDeleting,
-    hasDeleteFailed,
+    deleteFailureAdviceKey,
     openDeleteConfirmation,
     handleDeleteConfirm,
     handleDeleteCancel,
@@ -45,7 +57,8 @@ export const useRecurringRulesScreen = () => {
   const hasRulesBeyondLimit = ruleCountInTab > rules.length;
 
   const isWriting = updateRule.isPending || isDeleting;
-  const updateFailure = getUpdateFailure(updateRule.error);
+  const updateFailure =
+    updateRule.error && getUpdateFailureKeys(updateRule.error);
   // Without a network the refetch waits, and gives no error.
   const isListOutdated = rulesQuery.isRefetchError || rulesQuery.isPaused;
   // One message at a time: an open window comes first.
@@ -74,29 +87,37 @@ export const useRecurringRulesScreen = () => {
   const handleUpdateFailureClose = () => updateRule.reset();
 
   const handleOptionsPress = (rule: RecurringRuleWithRelations) => {
-    const pauseOrResume = rule.isActive
-      ? t('options.pause')
-      : t('options.resume');
+    const deleteOption = {
+      text: t('common:delete'),
+      onSelect: () => openDeleteConfirmation(rule),
+    };
+    const cancelOption = {
+      text: t('common:cancel'),
+      onSelect: () => undefined,
+    };
+    const menuOptions = [
+      { text: t('common:edit'), onSelect: () => handleOpenForm(rule) },
+      {
+        text: rule.isActive ? t('options.pause') : t('options.resume'),
+        onSelect: () => handlePauseToggle(rule),
+      },
+      deleteOption,
+      cancelOption,
+    ];
 
     showActionSheetWithOptions(
       {
         title: rule.description,
-        options: [
-          t('common:edit'),
-          pauseOrResume,
-          t('common:delete'),
-          t('common:cancel'),
-        ],
-        cancelButtonIndex: 3,
-        destructiveButtonIndex: 2,
+        options: menuOptions.map(({ text }) => text),
+        cancelButtonIndex: menuOptions.indexOf(cancelOption),
+        destructiveButtonIndex: menuOptions.indexOf(deleteOption),
         destructiveColor: theme.colors.red,
         titleTextStyle: { color: theme.colors.textHint },
         ...actionSheetStyles,
       },
       selectedIndex => {
-        if (selectedIndex === 0) handleOpenForm(rule);
-        if (selectedIndex === 1) handlePauseToggle(rule);
-        if (selectedIndex === 2) openDeleteConfirmation(rule);
+        if (selectedIndex === undefined) return;
+        menuOptions[selectedIndex].onSelect();
       },
     );
   };
@@ -110,7 +131,7 @@ export const useRecurringRulesScreen = () => {
     loadState,
     bottomTabHeight,
     ruleToDelete,
-    hasDeleteFailed,
+    deleteFailureAdviceKey,
     isDeleting,
     updateFailure,
     isWriting,

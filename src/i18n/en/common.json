@@ -1,6 +1,7 @@
 {
   "retry": "Retry",
   "checkConnection": "Check your connection, then try again.",
+  "tryLater": "Try again later.",
   "loadError": {
     "title": "The data did not load"
   },

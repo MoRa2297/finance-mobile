@@ -1,6 +1,7 @@
 {
   "retry": "Riprova",
   "checkConnection": "Controlla la connessione, poi riprova.",
+  "tryLater": "Riprova più tardi.",
   "loadError": {
     "title": "Dati non caricati"
   },
