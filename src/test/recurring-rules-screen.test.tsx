@@ -213,7 +213,7 @@ describe('the list of the recurring rules', () => {
   });
 });
 
-describe('the actions of a recurring rule', () => {
+describe('the options of a recurring rule', () => {
   it.each([
     { option: 'Pause', isActive: true, from: 'Active', to: 'Paused' },
     { option: 'Resume', isActive: false, from: 'Paused', to: 'Active' },
@@ -322,7 +322,7 @@ describe('the actions of a recurring rule', () => {
     expect(screen.queryByText(DELETE_FAILURE)).toBeNull();
   });
 
-  it('says that a paused rule no longer exists, and takes it away', async () => {
+  it('takes a rule away with a notice when the pause finds that it was deleted', async () => {
     serveRules([RENT]);
     openScreenAt(LIST_URL);
     await screen.findByText('Rent');
@@ -351,9 +351,9 @@ describe('the actions of a recurring rule', () => {
   });
 
   it('sends one deletion when the person taps again during the wait', async () => {
-    const { released, release } = holdAnswer();
+    const { waitForRelease, release } = holdAnswer();
     const requests = serveRules([RENT], ({ method }) =>
-      method === 'delete' ? released : undefined,
+      method === 'delete' ? waitForRelease() : undefined,
     );
     openScreenAt(LIST_URL);
     await chooseOption('Rent', 'Delete');
@@ -368,9 +368,9 @@ describe('the actions of a recurring rule', () => {
   });
 
   it('keeps the confirmation open when the person cancels during the wait', async () => {
-    const { released, release } = holdAnswer();
+    const { waitForRelease, release } = holdAnswer();
     serveRules([RENT], ({ method }) =>
-      method === 'delete' ? released : undefined,
+      method === 'delete' ? waitForRelease() : undefined,
     );
     openScreenAt(LIST_URL);
     await chooseOption('Rent', 'Delete');
@@ -385,9 +385,9 @@ describe('the actions of a recurring rule', () => {
   });
 
   it('turns off the options of all the rules during a pause', async () => {
-    const { released, release } = holdAnswer();
+    const { waitForRelease, release } = holdAnswer();
     serveRules([RENT, GYM], ({ method }) =>
-      method === 'put' ? released : undefined,
+      method === 'put' ? waitForRelease() : undefined,
     );
     openScreenAt(LIST_URL);
 
@@ -447,32 +447,32 @@ describe('the outdated list', () => {
   it.each([
     {
       write: 'a pause that the API refuses',
-      breakReload: breakApi,
+      breakAllRequests: breakApi,
       startWrite: pauseRent,
       writeFailure: UPDATE_FAILURE,
       closeText: 'Got it',
     },
     {
       write: 'a pause without a network',
-      breakReload: cutNetwork,
+      breakAllRequests: cutNetwork,
       startWrite: pauseRent,
       writeFailure: UPDATE_FAILURE,
       closeText: 'Got it',
     },
     {
       write: 'a deletion that the API refuses',
-      breakReload: breakApi,
+      breakAllRequests: breakApi,
       startWrite: deleteRent,
       writeFailure: DELETE_FAILURE,
       closeText: 'Cancel',
     },
   ])(
     'after $write, shows the outdated list only when the first error closes',
-    async ({ breakReload, startWrite, writeFailure, closeText }) => {
+    async ({ breakAllRequests, startWrite, writeFailure, closeText }) => {
       serveRules([RENT]);
       openScreenAt(LIST_URL);
       await screen.findByText('Rent');
-      breakReload();
+      breakAllRequests();
 
       await startWrite();
       expect(await screen.findByText(writeFailure)).toBeTruthy();
@@ -505,10 +505,10 @@ describe('the outdated list', () => {
   });
 
   it('shows the loading, not an empty list, while an empty tab reloads', async () => {
-    const { released, release } = holdAnswer();
+    const { waitForRelease, release } = holdAnswer();
     let isListSlow = false;
     serveRules([RENT], ({ method }) =>
-      method === 'get' && isListSlow ? released : undefined,
+      method === 'get' && isListSlow ? waitForRelease() : undefined,
     );
     openScreenAt(LIST_URL);
     fireEvent.press(await screen.findByText('Paused'));

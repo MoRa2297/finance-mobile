@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { theme } from '@/config/theme';
 import type { RecurringRuleWithRelations, TransactionType } from '@/types';
 import { parseDateToDisplay } from '@/utils';
-import { getSpokenFieldName } from '@/utils/field-name';
+import { getFieldAccessibilityLabel } from '@/utils/field-accessibility-label';
 
 interface IFixedRuleDetailsProps {
   rule: RecurringRuleWithRelations;
@@ -26,7 +26,7 @@ const TYPE_TEXT_KEYS: Record<TransactionType, string> = {
 const DetailRow: FC<IDetailRowProps> = ({ label, value }) => (
   <View
     accessible
-    accessibilityLabel={getSpokenFieldName(label, value)}
+    accessibilityLabel={getFieldAccessibilityLabel(label, value)}
     style={styles.row}>
     <Text style={styles.label}>{label}</Text>
     <Text style={styles.value}>{value}</Text>

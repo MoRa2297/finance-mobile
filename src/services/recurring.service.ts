@@ -1,4 +1,5 @@
 import apiClient from './api-client';
+import { MAX_PAGE_SIZE } from '@/config/constants';
 import { Frequency, RecurringRuleWithRelations } from '@/types';
 
 type TReadOnlyRuleField =
@@ -30,9 +31,6 @@ interface IRecurringRuleList {
   rules: RecurringRuleWithRelations[];
   total: number;
 }
-
-// The highest `limit` that the API accepts.
-const MAX_PAGE_SIZE = 100;
 
 const recurringService = {
   getRecurringRules: async (

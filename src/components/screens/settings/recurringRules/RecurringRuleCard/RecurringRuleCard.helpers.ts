@@ -16,7 +16,7 @@ export const isAccountMissing = (rule: RecurringRuleWithRelations): boolean =>
 export const isCategoryMissing = (rule: RecurringRuleWithRelations): boolean =>
   rule.type !== 'TRANSFER' && !rule.category;
 
-export const getCategoryOrAccounts = (
+export const getCategoryOrAccountsText = (
   rule: RecurringRuleWithRelations,
 ): string | null => {
   if (rule.type !== 'TRANSFER') return rule.category?.name ?? null;

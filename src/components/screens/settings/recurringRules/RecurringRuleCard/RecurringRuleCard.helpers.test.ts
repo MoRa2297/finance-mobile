@@ -1,6 +1,6 @@
 import type { RecurringRuleWithRelations } from '@/types';
 import {
-  getCategoryOrAccounts,
+  getCategoryOrAccountsText,
   isAccountMissing,
   isCategoryMissing,
   isRuleEnded,
@@ -87,11 +87,11 @@ describe('isCategoryMissing', () => {
   });
 });
 
-describe('getCategoryOrAccounts', () => {
+describe('getCategoryOrAccountsText', () => {
   it('gives nothing for an expense without its category', () => {
     const rule = buildRule({ category: null, bankAccount: MAIN });
 
-    expect(getCategoryOrAccounts(rule)).toBeNull();
+    expect(getCategoryOrAccountsText(rule)).toBeNull();
   });
 
   it('gives nothing for a transfer without one of its accounts', () => {
@@ -101,6 +101,6 @@ describe('getCategoryOrAccounts', () => {
       toAccount: null,
     });
 
-    expect(getCategoryOrAccounts(rule)).toBeNull();
+    expect(getCategoryOrAccountsText(rule)).toBeNull();
   });
 });

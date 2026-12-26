@@ -122,9 +122,9 @@ describe('the form of a recurring rule', () => {
   });
 
   it('stays open when the person cancels during the save', async () => {
-    const { released, release } = holdAnswer();
+    const { waitForRelease, release } = holdAnswer();
     serveRules([RENT], ({ method }) =>
-      method === 'put' ? released : undefined,
+      method === 'put' ? waitForRelease() : undefined,
     );
     openScreenAt(LIST_URL);
     await pressRule('Rent');
@@ -143,9 +143,9 @@ describe('the form of a recurring rule', () => {
   });
 
   it('does not open during a pause, and its row says that it is disabled', async () => {
-    const { released, release } = holdAnswer();
+    const { waitForRelease, release } = holdAnswer();
     serveRules([RENT], ({ method }) =>
-      method === 'put' ? released : undefined,
+      method === 'put' ? waitForRelease() : undefined,
     );
     openScreenAt(LIST_URL);
     await chooseOption('Rent', 'Pause');

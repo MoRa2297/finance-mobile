@@ -255,8 +255,8 @@ describe('useRecurringRuleForm, on a save', () => {
   });
 
   it('sends one request when the person saves again during the wait', async () => {
-    const { released, release } = holdAnswer();
-    const requests = installFakeApi(() => released);
+    const { waitForRelease, release } = holdAnswer();
+    const requests = installFakeApi(waitForRelease);
     const { result: form } = renderForm();
     await writeDescription(form, 'New rent');
     await pressSave(form);
@@ -270,8 +270,8 @@ describe('useRecurringRuleForm, on a save', () => {
   });
 
   it('does not go back again when the person left during the save', async () => {
-    const { released, release } = holdAnswer();
-    const requests = installFakeApi(() => released);
+    const { waitForRelease, release } = holdAnswer();
+    const requests = installFakeApi(waitForRelease);
     const { result: form, unmount } = renderForm();
     await writeDescription(form, 'New rent');
     await pressSave(form);

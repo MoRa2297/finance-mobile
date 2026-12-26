@@ -8,6 +8,9 @@ export const HORIZONTAL_PADDING: number = 16;
 export const BOTTOM_NAV_HEIGHT = 110;
 export const GLOBAL_BORDER_RADIUS: number = 45;
 
+// The highest `limit` that the API accepts.
+export const MAX_PAGE_SIZE = 100;
+
 export const MONTH_NUMBER: Array<GenericType> = Array.from(
   { length: 12 },
   (_, i) => ({ id: i + 1, name: String(i + 1) }),

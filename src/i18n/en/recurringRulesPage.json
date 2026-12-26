@@ -14,9 +14,9 @@
     "activeSubtitle": "To create one, add a transaction and turn on \"Recurring\".",
     "pausedSubtitle": "Paused items appear here."
   },
-  "hiddenRulesNotice": "You see the {{shown}} newest items, out of {{total}}.",
+  "rulesBeyondLimitNotice": "You see the {{shown}} newest items, out of {{total}}.",
   "optionsLabel": "Actions for {{description}}",
-  "actions": {
+  "options": {
     "pause": "Pause",
     "resume": "Resume"
   },
@@ -27,8 +27,7 @@
   },
   "updateFailure": {
     "failed": {
-      "title": "The recurring item was not updated",
-      "subtitle": "Check your connection, then try again."
+      "title": "The recurring item was not updated"
     },
     "notFound": {
       "title": "This recurring item no longer exists",

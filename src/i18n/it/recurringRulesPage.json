@@ -14,9 +14,9 @@
     "activeSubtitle": "Per crearne una, aggiungi un movimento e accendi \"Ricorrente\".",
     "pausedSubtitle": "Qui trovi le ricorrenze in pausa."
   },
-  "hiddenRulesNotice": "Vedi le {{shown}} ricorrenze più recenti, su {{total}}.",
+  "rulesBeyondLimitNotice": "Vedi le {{shown}} ricorrenze più recenti, su {{total}}.",
   "optionsLabel": "Azioni per {{description}}",
-  "actions": {
+  "options": {
     "pause": "Metti in pausa",
     "resume": "Riattiva"
   },
@@ -27,8 +27,7 @@
   },
   "updateFailure": {
     "failed": {
-      "title": "Ricorrenza non aggiornata",
-      "subtitle": "Controlla la connessione, poi riprova."
+      "title": "Ricorrenza non aggiornata"
     },
     "notFound": {
       "title": "Questa ricorrenza non esiste più",

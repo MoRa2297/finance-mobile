@@ -16,7 +16,7 @@ import {
   TRANSACTION_TYPE_LOOKS,
 } from '@/utils/transaction-type-look';
 import {
-  getCategoryOrAccounts,
+  getCategoryOrAccountsText,
   isAccountMissing,
   isCategoryMissing,
   isRuleEnded,
@@ -56,13 +56,13 @@ export const RecurringRuleCard: FC<IRecurringRuleCardProps> = ({
   const { iconName, backgroundColor } = getTransactionIcon(rule);
   const { amountColor, amountPrefix } = TRANSACTION_TYPE_LOOKS[rule.type];
   const frequencyLabel = t(getFrequencyTextKey(rule.frequency));
-  const categoryOrAccounts = getCategoryOrAccounts(rule);
+  const categoryOrAccountsText = getCategoryOrAccountsText(rule);
 
   return (
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
-        style={styles.container}
+        style={styles.spokenContent}
         disabled={isDisabled}
         onPress={() => onPress(rule)}>
         <View style={[styles.iconContainer, { backgroundColor }]}>
@@ -74,8 +74,8 @@ export const RecurringRuleCard: FC<IRecurringRuleCardProps> = ({
             {rule.description}
           </Text>
           <Text style={styles.details} numberOfLines={2}>
-            {categoryOrAccounts
-              ? `${frequencyLabel} · ${categoryOrAccounts}`
+            {categoryOrAccountsText
+              ? `${frequencyLabel} · ${categoryOrAccountsText}`
               : frequencyLabel}
           </Text>
 
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
     paddingHorizontal: HORIZONTAL_PADDING,
   },
-  container: {
+  spokenContent: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',

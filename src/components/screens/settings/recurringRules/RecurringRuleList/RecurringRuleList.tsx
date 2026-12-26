@@ -12,13 +12,13 @@ import { RecurringRuleCard } from '../RecurringRuleCard';
 
 interface IRecurringRuleListProps {
   rules: RecurringRuleWithRelations[];
-  totalRules: number;
-  hasHiddenRules: boolean;
+  ruleCountInTab: number;
+  hasRulesBeyondLimit: boolean;
   isShowingActiveRules: boolean;
   bottomPadding: number;
   areRulesDisabled: boolean;
   shouldShowOutdatedNotice: boolean;
-  isReloading: boolean;
+  isRefetching: boolean;
   onRulePress: (rule: RecurringRuleWithRelations) => void;
   onOptionsPress: (rule: RecurringRuleWithRelations) => void;
   onRetry: () => void;
@@ -28,13 +28,13 @@ const getRuleKey = (rule: RecurringRuleWithRelations) => String(rule.id);
 
 export const RecurringRuleList: FC<IRecurringRuleListProps> = ({
   rules,
-  totalRules,
-  hasHiddenRules,
+  ruleCountInTab,
+  hasRulesBeyondLimit,
   isShowingActiveRules,
   bottomPadding,
   areRulesDisabled,
   shouldShowOutdatedNotice,
-  isReloading,
+  isRefetching,
   onRulePress,
   onOptionsPress,
   onRetry,
@@ -69,15 +69,15 @@ export const RecurringRuleList: FC<IRecurringRuleListProps> = ({
               action={{
                 label: t('common:retry'),
                 onPress: onRetry,
-                isLoading: isReloading,
+                isLoading: isRefetching,
               }}
             />
           )}
-          {hasHiddenRules && (
-            <Text style={styles.hiddenRulesNotice}>
-              {t('hiddenRulesNotice', {
+          {hasRulesBeyondLimit && (
+            <Text style={styles.rulesBeyondLimitNotice}>
+              {t('rulesBeyondLimitNotice', {
                 shown: rules.length,
-                total: totalRules,
+                total: ruleCountInTab,
               })}
             </Text>
           )}
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
-  hiddenRulesNotice: {
+  rulesBeyondLimitNotice: {
     paddingHorizontal: HORIZONTAL_PADDING,
     paddingVertical: theme.spacing.sm,
     color: theme.colors.textHint,

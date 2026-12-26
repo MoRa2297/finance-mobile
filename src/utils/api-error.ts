@@ -1,4 +1,4 @@
-export const getStatusCode = (error: unknown): number | undefined => {
+const getStatusCode = (error: unknown): number | undefined => {
   if (typeof error !== 'object' || error === null) return undefined;
   if (!('statusCode' in error)) return undefined;
   return typeof error.statusCode === 'number' ? error.statusCode : undefined;

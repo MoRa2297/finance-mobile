@@ -19,8 +19,8 @@ export default function RecurringRulesScreen() {
     tabs,
     isShowingActiveRules,
     rules,
-    totalRules,
-    hasHiddenRules,
+    ruleCountInTab,
+    hasRulesBeyondLimit,
     loadState,
     bottomTabHeight,
     ruleToDelete,
@@ -29,7 +29,7 @@ export default function RecurringRulesScreen() {
     updateFailure,
     isWriting,
     shouldShowOutdatedNotice,
-    isReloading,
+    isRefetching,
     handleTabChange,
     handleRetry,
     handleOpenForm,
@@ -59,13 +59,13 @@ export default function RecurringRulesScreen() {
         ) : (
           <RecurringRuleList
             rules={rules}
-            totalRules={totalRules}
-            hasHiddenRules={hasHiddenRules}
+            ruleCountInTab={ruleCountInTab}
+            hasRulesBeyondLimit={hasRulesBeyondLimit}
             isShowingActiveRules={isShowingActiveRules}
             bottomPadding={bottomTabHeight}
             areRulesDisabled={isWriting}
             shouldShowOutdatedNotice={shouldShowOutdatedNotice}
-            isReloading={isReloading}
+            isRefetching={isRefetching}
             onRulePress={handleOpenForm}
             onOptionsPress={handleOptionsPress}
             onRetry={handleRetry}
@@ -98,7 +98,11 @@ export default function RecurringRulesScreen() {
         <Alert
           visible
           title={t(`updateFailure.${updateFailure}.title`)}
-          subtitle={t(`updateFailure.${updateFailure}.subtitle`)}
+          subtitle={
+            updateFailure === 'notFound'
+              ? t('updateFailure.notFound.subtitle')
+              : t('common:loadError.subtitle')
+          }
           primaryButtonText={t('closeAlert')}
           onPrimaryPress={handleUpdateFailureClose}
         />

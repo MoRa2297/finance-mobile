@@ -1,4 +1,5 @@
 import apiClient from './api-client';
+import { MAX_PAGE_SIZE } from '@/config/constants';
 import {
   Transaction,
   CreateTransactionPayload,
@@ -21,9 +22,6 @@ export interface TransferDetailResponse {
   fromAccount: { id: number; name: string };
   toAccount: { id: number; name: string };
 }
-
-// The highest `limit` that the API accepts.
-const MAX_PAGE_SIZE = 100;
 
 const transactionService = {
   // One page after the other: the API refuses more than 10 requests per second.

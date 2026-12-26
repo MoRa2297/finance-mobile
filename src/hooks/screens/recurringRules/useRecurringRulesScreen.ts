@@ -41,21 +41,21 @@ export const useRecurringRulesScreen = () => {
   } = useRecurringRuleDeletion();
 
   const rules = rulesQuery.data?.rules ?? [];
-  const totalRules = rulesQuery.data?.total ?? 0;
-  const hasHiddenRules = totalRules > rules.length;
+  const ruleCountInTab = rulesQuery.data?.total ?? 0;
+  const hasRulesBeyondLimit = ruleCountInTab > rules.length;
 
   const isWriting = updateRule.isPending || isDeleting;
   const updateFailure = getUpdateFailure(updateRule.error);
   // Without a network the reload waits, and gives no error.
-  const hasReloadFailed = rulesQuery.isRefetchError || rulesQuery.isPaused;
+  const isListOutdated = rulesQuery.isRefetchError || rulesQuery.isPaused;
   // One message at a time: an open window comes first.
   const shouldShowOutdatedNotice =
-    hasReloadFailed && !updateFailure && !ruleToDelete;
+    isListOutdated && !updateFailure && !ruleToDelete;
 
-  const isReloading = rulesQuery.isFetching;
+  const isRefetching = rulesQuery.isRefetching;
   // An empty list can be old: during its reload it cannot say that it is empty.
-  const isReloadingEmptyList = isReloading && rules.length === 0;
-  const loadState = isReloadingEmptyList
+  const isRefetchingEmptyList = isRefetching && rules.length === 0;
+  const loadState = isRefetchingEmptyList
     ? 'loading'
     : getLoadState([rulesQuery]);
 
@@ -75,8 +75,8 @@ export const useRecurringRulesScreen = () => {
 
   const handleOptionsPress = (rule: RecurringRuleWithRelations) => {
     const pauseOrResume = rule.isActive
-      ? t('actions.pause')
-      : t('actions.resume');
+      ? t('options.pause')
+      : t('options.resume');
 
     showActionSheetWithOptions(
       {
@@ -105,8 +105,8 @@ export const useRecurringRulesScreen = () => {
     tabs: TABS,
     isShowingActiveRules,
     rules,
-    totalRules,
-    hasHiddenRules,
+    ruleCountInTab,
+    hasRulesBeyondLimit,
     loadState,
     bottomTabHeight,
     ruleToDelete,
@@ -115,7 +115,7 @@ export const useRecurringRulesScreen = () => {
     updateFailure,
     isWriting,
     shouldShowOutdatedNotice,
-    isReloading,
+    isRefetching,
     handleTabChange,
     handleRetry,
     handleOpenForm,

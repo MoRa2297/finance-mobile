@@ -4,7 +4,7 @@ import { Text } from '@ui-kitten/components';
 
 import { Icon } from '@/components/ui/Icon';
 import { theme } from '@/config/theme';
-import { getSpokenFieldName } from '@/utils/field-name';
+import { getFieldAccessibilityLabel } from '@/utils/field-accessibility-label';
 
 interface DateInputFieldProps {
   value?: string;
@@ -33,7 +33,7 @@ export const DateInputField: React.FC<DateInputFieldProps> = ({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={getSpokenFieldName(placeholder, value)}>
+      accessibilityLabel={getFieldAccessibilityLabel(placeholder, value)}>
       {/* Left Icon */}
       {iconName && (
         <View style={styles.iconContainer}>

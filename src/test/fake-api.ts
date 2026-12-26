@@ -64,5 +64,8 @@ export const holdAnswer = () => {
   const released = new Promise<void>(resolve => {
     release = resolve;
   });
-  return { released, release: () => act(async () => release()) };
+  return {
+    waitForRelease: () => released,
+    release: () => act(async () => release()),
+  };
 };
