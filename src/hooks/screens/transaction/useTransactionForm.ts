@@ -12,7 +12,7 @@ import { useTransaction } from '@/stores/transaction/transaction.queries';
 import { TransactionFormTypes } from '@/types';
 import { pickDate } from '@components/sheets/DatePickerSheet/pick-date';
 import { RecurrenceValues } from '@components/ui/RecurrenceSelector/RecurrenceSelector';
-import { DATE_FORMAT, getYearRange, parseDateToDisplay } from '@/utils';
+import { DISPLAY_DATE_FORMAT, getYearRange, parseDateToDisplay } from '@/utils';
 import { amountSchema, toAmountText } from '@/utils/amount';
 import { getLoadState, refetchMissing } from '@/utils/load-state';
 import { buildRecurrenceFromTransaction } from './helpers';
@@ -114,7 +114,7 @@ export const useTransactionForm = () => {
       note: existingTransaction?.note ?? '',
       date: existingTransaction?.date
         ? parseDateToDisplay(existingTransaction.date)
-        : dayjs().format(DATE_FORMAT),
+        : dayjs().format(DISPLAY_DATE_FORMAT),
       recurrence: existingTransaction
         ? buildRecurrenceFromTransaction(existingTransaction)
         : { recurrent: false, frequency: null, endDate: null },

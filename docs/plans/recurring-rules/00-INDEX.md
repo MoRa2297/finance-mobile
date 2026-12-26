@@ -25,9 +25,9 @@ Stati: 🔲 da pianificare · 📝 pianificato · 🚧 in corso · ✅ fatto · 
 
 | Compito | Dipende da | Stato | Decisione chiave |
 | --- | --- | --- | --- |
-| T03 · Nomi per il lettore di schermo nei pezzi condivisi, e testi mancanti "Salva" e "Fatto" | niente | 📝 | "Riprova" si raggiunge da solo. Il pulsante del menu riceve un nome |
-| T04 · La lista: riga nel menu, due schede, righe, caricamento, errore, vuoto | T01, T02, T03 | 📝 | Un caricamento fallito non è mai una lista vuota. Nasce solo l'indirizzo della lista. La riga non ha ancora azioni |
-| T05 · Pausa, riattivazione ed eliminazione dal menu della riga | T04 | 🔲 | Conferma solo per eliminare. Il pulsante del menu nasce qui, accanto alla riga e non dentro. Se la lista non si ricarica, un avviso |
+| T03 · Nomi per il lettore di schermo nei pezzi condivisi, e testi mancanti "Salva" e "Fatto" | niente | ✅ | "Riprova" si raggiunge da solo. Il pulsante del menu riceve un nome |
+| T04 · La lista: riga nel menu, due schede, righe, caricamento, errore, vuoto | T01, T02, T03 | ✅ | Un caricamento fallito non è mai una lista vuota. Nasce solo l'indirizzo della lista. La riga non ha ancora azioni |
+| T05 · Pausa, riattivazione ed eliminazione dal menu della riga | T04 | 📝 | Conferma solo per eliminare. Il pulsante del menu nasce qui, accanto alla riga e non dentro. Se la lista non si ricarica, un avviso |
 
 ## Gruppo 3: il modulo
 

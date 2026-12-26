@@ -23,6 +23,7 @@
 - Per T07: guardare su un telefono un importo sopra mille. Node scrive "1900,00 €", senza il punto.
 - Per T05: un test prova che una pausa con risposta 404 rilegge la lista. T02 lo fa, ma senza test.
 - Per il dev: su Android un campo di testo pieno forse dice solo il contenuto, senza il nome (dedotto dal codice di React Native). Da sentire con TalkBack.
+- App: il cerchio colorato con l'icona è copiato in tre righe (spese, categorie, ricorrenti), con tre misure diverse dell'icona. Le misure sono numeri scritti a mano.
 
 ## 🅿️ Parcheggiato
 

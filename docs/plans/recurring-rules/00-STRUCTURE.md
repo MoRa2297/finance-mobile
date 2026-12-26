@@ -19,6 +19,7 @@ src/
 ├── components/
 │   ├── common/EmptyData.tsx                         cambiato
 │   ├── screens/expenses/ExpenseCard/ExpenseCard.helpers.ts   cambiato
+│   ├── screens/home/BalanceSummary/BalanceSummary.helpers.ts   cambiato: usa `formatEuro`
 │   ├── screens/settings/
 │   │   ├── index.ts                                 cambiato
 │   │   └── recurringRules/
@@ -28,10 +29,14 @@ src/
 │   │       │   ├── RecurringRuleCard.tsx
 │   │       │   ├── RecurringRuleCard.helpers.ts
 │   │       │   └── RecurringRuleCard.helpers.test.ts
+│   │       ├── RecurringRuleList/                   nuovo   le righe, gli avvisi e il testo della lista vuota
+│   │       │   ├── index.ts
+│   │       │   └── RecurringRuleList.tsx
 │   │       └── FixedRuleDetails/                    nuovo   il riquadro "Non si possono cambiare"
 │   │           ├── index.ts
 │   │           └── FixedRuleDetails.tsx
 │   ├── sheets/DatePickerSheet/pick-date.ts          nuovo   apre il foglio e dà la data
+│   ├── sheets/SelectFrequencySheet/SelectFrequencySheet.tsx   cambiato: usa `getFrequencyTextKey`
 │   └── ui/
 │       ├── DateInputField/DateInputField.tsx        cambiato
 │       ├── Header/Header.tsx                        cambiato
@@ -48,7 +53,6 @@ src/
 │   └── recurringRules/
 │       ├── index.ts                                 nuovo
 │       ├── useRecurringRulesScreen.ts               nuovo
-│       ├── useRecurringRulesScreen.test.tsx         nuovo
 │       ├── useRecurringRuleForm.ts                  nuovo
 │       └── useRecurringRuleForm.test.tsx            nuovo
 ├── i18n/
@@ -68,14 +72,18 @@ src/
 │       ├── transaction.mutations.ts                 cambiato
 │       └── transaction.mutations.test.tsx           cambiato
 ├── test/
+│   ├── fake-api.ts                                  cambiato: una risposta può aspettare
 │   ├── recurring-rules-screen.test.tsx              nuovo
 │   └── session-routes.test.tsx                      cambiato: due indirizzi in più
 ├── types/
 │   ├── RecurrencyRule.ts                            cambiato
 │   └── index.ts                                     cambiato: esporta il tipo nuovo
 └── utils/
+    ├── amount.ts                                    cambiato: `formatEuro`
+    ├── amount.test.ts                               cambiato
     ├── date.ts                                      cambiato
-    └── transaction-type-look.ts                                 nuovo   colore, segno e icona per tipo
+    ├── frequency-text-key.ts                             nuovo   la chiave del testo di una frequenza
+    └── transaction-type-look.ts                     nuovo   colore, segno e icona per tipo
 ```
 
 ## Che cosa fa ogni file
@@ -96,9 +104,11 @@ src/
 
 | File | Responsabilità | Esporta |
 | --- | --- | --- |
-| `RecurringRuleCard.helpers.ts` | Che cosa mostra la riga: è terminata, che cosa manca, la categoria o i due conti. Il giorno di oggi arriva come parametro | `isRuleEnded`, `getMissingPart`, `getCategoryOrAccounts` |
-| `transaction-type-look.ts` | Colore, segno e icona generica di entrate, uscite e trasferimenti. Oggi è privato di `ExpenseCard` | `TRANSACTION_TYPE_LOOKS` |
-| `date.ts` | Riceve il formato della data e la conversione per l'API, oggi copiati in più file | `DATE_FORMAT`, `toIsoDate` |
+| `RecurringRuleCard.helpers.ts` | Che cosa mostra la riga: è terminata, che cosa manca, la categoria o i due conti. Il giorno di oggi arriva come parametro | `isRuleEnded`, `isAccountMissing`, `isCategoryMissing`, `getCategoryOrAccounts` |
+| `transaction-type-look.ts` | Colore, segno e icona generica di entrate, uscite e trasferimenti. Sceglie anche icona e sfondo da tipo e categoria. Oggi è privato di `ExpenseCard` | `TRANSACTION_TYPE_LOOKS`, `getTransactionIcon` |
+| `amount.ts` | Scrive un importo in euro con due decimali. Oggi il calcolo è privato della Home | `formatEuro` |
+| `frequency-text-key.ts` | Dà la chiave del testo di una frequenza. Oggi lo stesso calcolo è in due file | `getFrequencyTextKey` |
+| `date.ts` | Riceve il formato della data e la conversione per l'API, oggi copiati in più file | `DISPLAY_DATE_FORMAT`, `toIsoDate` |
 | `pick-date.ts` | Apre il foglio della data. Oggi lo stesso codice è in due file | `pickDate` |
 | `useRecurringRulesScreen.ts` | Scheda scelta, menu della riga, pausa, conferma di eliminazione, errori | `useRecurringRulesScreen` |
 | `useRecurringRuleForm.ts` | Valori iniziali, controlli, dati da mandare, salvataggio, apertura dei fogli di scelta | `useRecurringRuleForm` |
@@ -107,9 +117,10 @@ src/
 
 | File | Responsabilità | Riceve |
 | --- | --- | --- |
-| `recurring-rules/index.tsx` | Compone intestazione, schede, lista e avvisi | niente |
+| `recurring-rules/index.tsx` | Compone intestazione, schede, lista, conferma di eliminazione e avviso della pausa | niente |
 | `recurring-rules/recurring-rule-form.tsx` | Compone i sei campi, il riquadro e "Salva" | `id` dall'indirizzo |
-| `RecurringRuleCard.tsx` | Icona, descrizione, importo, frequenza, categoria o conti, etichetta | `rule`, `onPress`, `onOptionsPress`. La riga e il pulsante del menu stanno uno accanto all'altro, non uno dentro l'altro |
+| `RecurringRuleCard.tsx` | Icona, descrizione, importo, frequenza, categoria o conti, etichetta | `rule`, `onPress`, `onOptionsPress`, `areOptionsDisabled`. La riga e il pulsante del menu stanno uno accanto all'altro, non uno dentro l'altro |
+| `RecurringRuleList.tsx` | Le righe, l'avviso oltre 100, l'avviso della lista non aggiornata, il testo della lista vuota | `rules`, `totalRules`, `hasHiddenRules`, `isShowingActiveRules`, `bottomPadding`, `onOptionsPress`, `areOptionsDisabled`, `shouldShowOutdatedNotice`, `isReloading`, `onRetry` |
 | `FixedRuleDetails.tsx` | Tipo, data di inizio, conto o carta, solo in lettura. Un conto che manca si legge "Conto eliminato" | `rule` |
 
 ### Pezzi condivisi che cambiano
@@ -117,7 +128,7 @@ src/
 | File | Cambio | Chi lo usa già |
 | --- | --- | --- |
 | `SliderBar.tsx` | Dice al lettore di schermo quale scheda è scelta | Categorie, impostazioni, transazioni |
-| `OptionsButton.tsx` | Riceve un nome per il lettore di schermo, facoltativo | Le righe di conti e carte |
+| `OptionsButton.tsx` | Riceve un nome per il lettore di schermo e `disabled`, tutti e due facoltativi | Le righe di conti e carte |
 | `EmptyData.tsx` | "Riprova" diventa un elemento a sé per il lettore di schermo | Tutte le liste |
 | `SelectInput.tsx`, `DateInputField.tsx` | Dicono il nome del campo anche quando è pieno | Tutti i moduli |
 | `Header.tsx` | La freccia "indietro" riceve un nome | Tutta l'app |
@@ -165,7 +176,7 @@ importano altro, quindi non c'è un ciclo.
 | Un campo non è valido | Un avviso con il primo errore. Niente parte | `useRecurringRuleForm` |
 | Il salvataggio non riesce | Un avviso. I dati scritti restano | `useRecurringRuleForm` |
 | Manca la rete al salvataggio, alla pausa o all'eliminazione | L'errore arriva subito. La modifica non parte più tardi da sola | `networkMode: 'always'` in `recurring.mutations.ts` |
-| Doppio tocco su un'azione | Parte una richiesta sola. Durante l'attesa i menu di tutte le righe sono spenti | `isPending` |
+| Doppio tocco su un'azione | Durante l'attesa parte una richiesta sola, e i menu di tutte le righe sono spenti. Un secondo tocco prima che lo schermo si ridisegni manda due richieste, senza danni | `isPending` |
 
 ## Che cosa ha detto l'API vera
 

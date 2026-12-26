@@ -49,6 +49,7 @@ export const ROUTES = {
   BANK_CARDS: '/(auth)/bank-cards',
   BANK_CARD_DETAIL: '/(auth)/bank-cards/[id]',
   BANK_CARD_FORM: '/(auth)/bank-cards/form',
+  RECURRING_RULES: '/(auth)/recurring-rules',
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

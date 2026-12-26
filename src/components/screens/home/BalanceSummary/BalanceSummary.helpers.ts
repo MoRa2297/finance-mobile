@@ -1,5 +1,6 @@
 import type { Dayjs } from 'dayjs';
 import { BankAccount, Transaction } from '@/types';
+import { formatEuro } from '@/utils/amount';
 import { calculateBalance } from '@/utils/balance';
 
 export interface BalanceData {
@@ -52,5 +53,5 @@ export const buildBalanceSummary = (
 
 export const formatMoney = (amount: number, visible: boolean): string => {
   if (!visible) return '--';
-  return `${amount.toLocaleString('it-IT', { minimumFractionDigits: 2 })} €`;
+  return formatEuro(amount);
 };

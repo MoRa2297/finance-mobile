@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { SheetManager } from 'react-native-actions-sheet';
 
-import { DATE_FORMAT } from '@/utils';
+import { DISPLAY_DATE_FORMAT } from '@/utils';
 import type { IYearRange } from '@/utils';
 
 interface IPickDateOptions {
@@ -14,7 +14,7 @@ export const pickDate = async ({
   initialDate,
   years,
 }: IPickDateOptions): Promise<string | null> => {
-  const shownDate = dayjs(initialDate, DATE_FORMAT);
+  const shownDate = dayjs(initialDate, DISPLAY_DATE_FORMAT);
   const pickedParts = await SheetManager.show('date-picker-sheet', {
     payload: {
       day: String(shownDate.date()),
@@ -29,5 +29,5 @@ export const pickDate = async ({
     .year(parseInt(pickedParts.year))
     .month(parseInt(pickedParts.month) - 1)
     .date(parseInt(pickedParts.day))
-    .format(DATE_FORMAT);
+    .format(DISPLAY_DATE_FORMAT);
 };

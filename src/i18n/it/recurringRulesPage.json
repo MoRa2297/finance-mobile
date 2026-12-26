@@ -1,0 +1,18 @@
+{
+  "headerTitle": "Ricorrenti",
+  "tabs": {
+    "active": "Attive",
+    "paused": "In pausa"
+  },
+  "ended": "Terminata",
+  "missing": {
+    "account": "Conto eliminato",
+    "category": "Categoria eliminata"
+  },
+  "empty": {
+    "title": "Nessuna ricorrenza",
+    "activeSubtitle": "Per crearne una, aggiungi un movimento e accendi \"Ricorrente\".",
+    "pausedSubtitle": "Qui trovi le ricorrenze in pausa."
+  },
+  "hiddenRulesNotice": "Vedi le {{shown}} ricorrenze più recenti, su {{total}}."
+}

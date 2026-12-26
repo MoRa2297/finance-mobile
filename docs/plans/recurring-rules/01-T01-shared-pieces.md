@@ -12,7 +12,7 @@ file. Questo compito li sposta, e per chi usa l'app non cambia niente.**
 
 ## Che cosa si fa
 
-- [ ] `DATE_FORMAT` e `toIsoDate` vanno in `src/utils/date.ts`.
+- [ ] `DISPLAY_DATE_FORMAT` e `toIsoDate` vanno in `src/utils/date.ts`.
 - [ ] `pickDate` nasce accanto a `DatePickerSheet`.
 - [ ] `TRANSACTION_TYPE_LOOKS` nasce in `src/utils/transaction-type-look.ts`.
 - [ ] I file che avevano una copia usano la funzione comune. Le copie si eliminano.
@@ -21,9 +21,9 @@ file. Questo compito li sposta, e per chi usa l'app non cambia niente.**
 
 | Pezzo | Dove sta la copia | Differenza vera | Che cosa si fa |
 | --- | --- | --- | --- |
-| Formato della data | `useTransactionForm.ts:27`, `RecurrenceSelector.tsx:13` | Nessuna | Usano `DATE_FORMAT` |
+| Formato della data | `useTransactionForm.ts:27`, `RecurrenceSelector.tsx:13` | Nessuna | Usano `DISPLAY_DATE_FORMAT` |
 | Formato della data | `transaction/helpers.ts:5` | Nessuna, e nessun file lo importa | Si elimina |
-| Formato scritto a mano | `ExpensesList.helpers.ts:35-36`, `useBankCardDetailScreen.ts:60-61` | Nessuna | Usano `DATE_FORMAT` |
+| Formato scritto a mano | `ExpensesList.helpers.ts:35-36`, `useBankCardDetailScreen.ts:60-61` | Nessuna | Usano `DISPLAY_DATE_FORMAT` |
 | Conversione per l'API | `useTransactionMutations.ts:34-37`, `useProfileScreen.ts:26-29` | Nessuna: cambia solo il nome | Usano `toIsoDate` |
 | Foglio della data | `useTransactionForm.ts:139-157` | Anni: da 10 indietro a 1 avanti. Parte dalla data del modulo | Usa `pickDate` |
 | Foglio della data | `RecurrenceSelector.tsx:52-74` | Anni: da oggi a 14 avanti. Senza una data parte da oggi più un mese | Usa `pickDate` |
@@ -44,7 +44,7 @@ profilo cambierebbe quindi due comportamenti.
 ```ts
 dayjs.extend(customParseFormat);
 
-export const DATE_FORMAT = 'DD-MM-YYYY';
+export const DISPLAY_DATE_FORMAT = 'DD-MM-YYYY';
 
 export const toIsoDate = (displayDate: string): string => {
   const [day, month, year] = displayDate.split('-');
@@ -66,7 +66,7 @@ export const pickDate = async ({
   initialDate,
   years,
 }: IPickDateOptions): Promise<string | null> => {
-  const shownDate = dayjs(initialDate, DATE_FORMAT);
+  const shownDate = dayjs(initialDate, DISPLAY_DATE_FORMAT);
   const pickedDate = await SheetManager.show('date-picker-sheet', {
     payload: {
       day: String(shownDate.date()),
@@ -81,7 +81,7 @@ export const pickDate = async ({
     .year(parseInt(pickedDate.year))
     .month(parseInt(pickedDate.month) - 1)
     .date(parseInt(pickedDate.day))
-    .format(DATE_FORMAT);
+    .format(DISPLAY_DATE_FORMAT);
 };
 ```
 
@@ -98,16 +98,16 @@ if (pickedDate) formik.setFieldValue('date', pickedDate);
 
 // RecurrenceSelector.tsx
 const pickedDate = await pickDate({
-  initialDate: values.endDate || dayjs().add(1, 'month').format(DATE_FORMAT),
+  initialDate: values.endDate || dayjs().add(1, 'month').format(DISPLAY_DATE_FORMAT),
   years: getYearRange({ yearsBack: 0, yearsAhead: 14 }),
 });
 if (pickedDate) onChange({ ...values, endDate: pickedDate });
 ```
 
 **La riga `dayjs.extend` si sposta da `useTransactionForm.ts:25` a `date.ts`, accanto a
-`DATE_FORMAT`.** È l'estensione che legge una data nel formato giorno-mese-anno. Senza,
+`DISPLAY_DATE_FORMAT`.** È l'estensione che legge una data nel formato giorno-mese-anno. Senza,
 05-03-2026 si legge 3 maggio (misurato). Anche `ExpensesList.helpers.ts` ne ha bisogno, e
-oggi non la carica. Importando `DATE_FORMAT` la riceve sempre.
+oggi non la carica. Importando `DISPLAY_DATE_FORMAT` la riceve sempre.
 
 **`src/utils/transaction-type-look.ts`**:
 
@@ -191,7 +191,7 @@ Oggi passano 52 test in 17 file (misurato, 2026-12-26). Il fuso orario dei test 
 
 - [ ] I 52 test di oggi passano senza modifiche, e passano i 5 nuovi. Nessuno è saltato.
 - [ ] `pnpm typecheck`, `pnpm lint:check` e `pnpm format:check` sono verdi.
-- [ ] `parseDate` e `parseDateToISO` non esistono più, e `DATE_FORMAT` è dichiarato una volta sola.
+- [ ] `parseDate` e `parseDateToISO` non esistono più, e `DISPLAY_DATE_FORMAT` è dichiarato una volta sola.
 - [ ] Il foglio della data si apre con gli stessi anni di prima nei due moduli.
 - [ ] Un trasferimento resta `textHint` nella lista e `primary` nel dettaglio.
 
@@ -201,7 +201,7 @@ Oggi passano 52 test in 17 file (misurato, 2026-12-26). Il fuso orario dei test 
 | --- | --- | --- |
 | Il foglio della data del profilo resta fuori | La struttura sposta solo la sua conversione | Usare `pickDate`: una copia in meno, ma cambiano due comportamenti |
 | Il dettaglio del movimento resta fuori, anche se ripete i segni: è un'eccezione alla regola | Il colore del trasferimento è diverso | Un colore solo: è una scelta di aspetto |
-| `ExpensesList` e il dettaglio della carta usano `DATE_FORMAT` | La regola: un concetto si sposta con tutte le sue copie | Lasciarli: lo stesso formato scritto in tre file |
+| `ExpensesList` e il dettaglio della carta usano `DISPLAY_DATE_FORMAT` | La regola: un concetto si sposta con tutte le sue copie | Lasciarli: lo stesso formato scritto in tre file |
 | `utils/index.ts` esporta i due nomi nuovi | Le altre funzioni di `date.ts` passano già da lì | Importare da `@/utils/date`: due strade per lo stesso file |
 | Tre file di test in più rispetto all'albero della struttura | `pickDate` non ha nessun test, e l'icona di `ExpenseCard` nemmeno | Nessun test: un errore nello spostamento non si vede |
 

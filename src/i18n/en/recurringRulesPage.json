@@ -1,0 +1,18 @@
+{
+  "headerTitle": "Recurring",
+  "tabs": {
+    "active": "Active",
+    "paused": "Paused"
+  },
+  "ended": "Ended",
+  "missing": {
+    "account": "Account deleted",
+    "category": "Category deleted"
+  },
+  "empty": {
+    "title": "No recurring items",
+    "activeSubtitle": "To create one, add a transaction and turn on \"Recurring\".",
+    "pausedSubtitle": "Paused items appear here."
+  },
+  "hiddenRulesNotice": "You see the {{shown}} newest items, out of {{total}}."
+}

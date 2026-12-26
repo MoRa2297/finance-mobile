@@ -13,6 +13,12 @@ export const parseAmount = (text: string): number => {
 export const toAmountText = (amount: number): string =>
   String(Number(amount.toFixed(2)));
 
+export const formatEuro = (amount: number): string =>
+  `${amount.toLocaleString('it-IT', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} €`;
+
 export const amountSchema = (messages: { required: string; invalid: string }) =>
   Yup.number()
     .transform((_value, originalValue) => parseAmount(String(originalValue)))

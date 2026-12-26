@@ -4,7 +4,7 @@ import customParseFormat from 'dayjs/plugin/customParseFormat';
 // Without this plugin, dayjs ignores the format and reads 05-03-2026 as 3 May.
 dayjs.extend(customParseFormat);
 
-export const DATE_FORMAT = 'DD-MM-YYYY';
+export const DISPLAY_DATE_FORMAT = 'DD-MM-YYYY';
 
 // The API saves a calendar day as midnight UTC, so the day is read in UTC.
 export const parseDateToDisplay = (date: string | Date): string =>

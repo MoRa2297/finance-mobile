@@ -1,5 +1,5 @@
 export {
-  DATE_FORMAT,
+  DISPLAY_DATE_FORMAT,
   getYearRange,
   parseDateToDisplay,
   toIsoDate,

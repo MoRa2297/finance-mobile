@@ -15,6 +15,7 @@ import {
   SCREEN_HEIGHT,
 } from '@config/constants';
 import { Frequency, FrequencyTypes } from '@/types';
+import { getFrequencyTextKey } from '@/utils/frequency-text-key';
 import { Icon } from '@components/ui/Icon';
 
 type SelectFrequencySheetProps = SheetProps<'select-frequency-sheet'>;
@@ -66,7 +67,7 @@ const FrequencyItem: FC<FrequencyItemProps> = memo(({ option, onSelect }) => {
         />
       </View>
       <Text category="s1" style={styles.label}>
-        {t(`recurrence.frequency.${option.frequency.toLowerCase()}`)}
+        {t(getFrequencyTextKey(option.frequency))}
       </Text>
       <Icon
         name="arrow-ios-forward-outline"
