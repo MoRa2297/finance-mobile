@@ -24,6 +24,7 @@ export type {
   CreateTransactionPayload,
   Transaction,
   UpdateTransactionPayload,
+  UpdateTransferPayload,
   TransactionFilters,
   TransactionType,
   CreateTransferPayload,

@@ -5,9 +5,9 @@ import {
   CreateTransactionPayload,
   CreateTransferPayload,
   UpdateTransactionPayload,
+  UpdateTransferPayload,
   Transaction,
 } from '@/types';
-import { TransactionListResponse } from '@/services/transaction.service';
 
 // ─── useCreateTransaction ──────────────────────────────────────────────────────
 
@@ -55,25 +55,9 @@ export const useUpdateTransaction = () => {
       id: number;
       payload: UpdateTransactionPayload;
     }) => transactionService.updateTransaction(id, payload),
-    onSuccess: updatedTransaction => {
-      // Replace the updated transaction in all cached lists
-      queryClient.setQueriesData<TransactionListResponse>(
-        { queryKey: transactionKeys.lists() },
-        old => {
-          if (!old) return old;
-          return {
-            ...old,
-            data: old.data.map(t =>
-              t.id === updatedTransaction.id ? updatedTransaction : t,
-            ),
-          };
-        },
-      );
-      // Also sync the detail cache entry if present
-      queryClient.setQueryData<Transaction>(
-        transactionKeys.detail(updatedTransaction.id),
-        updatedTransaction,
-      );
+    onSuccess: () => {
+      // The edit can move the transaction to the list of another month or account
+      queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
     },
   });
 };
@@ -90,7 +74,7 @@ export const useUpdateTransfer = () => {
       payload,
     }: {
       transferDetailId: number;
-      payload: CreateTransferPayload;
+      payload: UpdateTransferPayload;
     }) => transactionService.updateTransfer(transferDetailId, payload),
     onSuccess: () => {
       // Both legs are recreated server-side — invalidate all lists
@@ -109,15 +93,9 @@ export const useDeleteTransaction = () => {
     mutationFn: (id: number) => transactionService.deleteTransaction(id),
     onSuccess: (_, deletedId) => {
       // Remove the deleted transaction from all cached lists
-      queryClient.setQueriesData<TransactionListResponse>(
+      queryClient.setQueriesData<Transaction[]>(
         { queryKey: transactionKeys.lists() },
-        old => {
-          if (!old) return old;
-          return {
-            ...old,
-            data: old.data.filter(t => t.id !== deletedId),
-          };
-        },
+        old => old?.filter(t => t.id !== deletedId),
       );
       // Drop the detail cache entry entirely
       queryClient.removeQueries({

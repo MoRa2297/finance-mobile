@@ -4,11 +4,12 @@ import {
   CreateTransactionPayload,
   CreateTransferPayload,
   UpdateTransactionPayload,
+  UpdateTransferPayload,
   TransactionFilters,
   TransactionMeta,
 } from '@/types';
 
-export interface TransactionListResponse {
+interface ITransactionPage {
   data: Transaction[];
   meta: TransactionMeta;
 }
@@ -21,19 +22,30 @@ export interface TransferDetailResponse {
   toAccount: { id: number; name: string };
 }
 
+// The highest `limit` that the API accepts.
+const PAGE_SIZE = 100;
+
 const transactionService = {
+  // One page after the other: the API refuses more than 10 requests per second.
   getTransactions: async (
     filters: TransactionFilters = {},
     signal?: AbortSignal,
-  ) => {
-    const { data } = await apiClient.get<TransactionListResponse>(
-      '/transactions',
-      {
-        params: filters,
+  ): Promise<Transaction[]> => {
+    const transactions: Transaction[] = [];
+    let page = 1;
+    let totalPages: number;
+
+    do {
+      const { data } = await apiClient.get<ITransactionPage>('/transactions', {
+        params: { ...filters, page, limit: PAGE_SIZE },
         signal,
-      },
-    );
-    return data;
+      });
+      transactions.push(...data.data);
+      totalPages = data.meta.totalPages;
+      page += 1;
+    } while (page <= totalPages);
+
+    return transactions;
   },
 
   getTransaction: async (id: number, signal?: AbortSignal) => {
@@ -87,9 +99,9 @@ const transactionService = {
 
   updateTransfer: async (
     transferDetailId: number,
-    payload: CreateTransferPayload,
+    payload: UpdateTransferPayload,
   ): Promise<TransferDetailResponse> => {
-    const { data } = await apiClient.post<TransferDetailResponse>(
+    const { data } = await apiClient.put<TransferDetailResponse>(
       `/transactions/transfer/${transferDetailId}`,
       payload,
     );

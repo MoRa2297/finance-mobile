@@ -1,5 +1,13 @@
 {
   "retry": "Retry",
+  "loadError": {
+    "title": "The data did not load",
+    "subtitle": "Check your connection, then try again."
+  },
+  "notFound": {
+    "title": "This item no longer exists",
+    "subtitle": "It was deleted. Go back and refresh the list."
+  },
   "welcome": "Welcome",
   "continue": "Continue",
   "confirm": "Confirm",

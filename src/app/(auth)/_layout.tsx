@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { Redirect, Stack } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { bankAccountKeys } from '@/stores/bank-account/bank-account.keys';
 import { cardKeys } from '@/stores/card/card.keys';
@@ -9,6 +9,8 @@ import bankAccountService from '@/services/bank-account.service';
 import cardService from '@/services/card.service';
 import categoryService from '@/services/category.service';
 import { lookupService } from '@/services';
+import { useSessionStatus } from '@/stores';
+import { ROUTES } from '@config/constants';
 import { theme } from '@config/theme';
 
 // Lookup data is mostly static — keep it fresh for a long time.
@@ -16,8 +18,11 @@ const LOOKUP_STALE_TIME = 1000 * 60 * 60 * 24; // 24h
 
 export default function AuthLayout() {
   const queryClient = useQueryClient();
+  const sessionStatus = useSessionStatus();
 
   useEffect(() => {
+    if (sessionStatus !== 'signedIn') return;
+
     // Prefetch core data as soon as the user is authenticated.
     // These will be in cache when any screen needs them.
     queryClient.prefetchQuery({
@@ -60,7 +65,10 @@ export default function AuthLayout() {
       queryFn: () => lookupService.getCardTypes(),
       staleTime: LOOKUP_STALE_TIME,
     });
-  }, [queryClient]);
+  }, [queryClient, sessionStatus]);
+
+  if (sessionStatus === 'reading') return null;
+  if (sessionStatus === 'signedOut') return <Redirect href={ROUTES.LOGIN} />;
 
   return (
     <Stack

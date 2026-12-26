@@ -41,7 +41,6 @@ const authService = {
       email,
       password,
     });
-    console.log('login: ', data);
     return data;
   },
 

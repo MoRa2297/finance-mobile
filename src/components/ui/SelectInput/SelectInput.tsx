@@ -17,6 +17,7 @@ interface SelectInputProps {
   selectedBorderColor?: string;
   valueBordered?: boolean;
   onPress: () => void;
+  disabled?: boolean;
 }
 
 export const SelectInput: React.FC<SelectInputProps> = ({
@@ -29,11 +30,15 @@ export const SelectInput: React.FC<SelectInputProps> = ({
   selectedBorderColor,
   valueBordered = false,
   onPress,
+  disabled = false,
 }) => {
   const showImage = selectedImageUrl || selectedFallbackText;
 
   return (
-    <Pressable style={styles.container} onPress={onPress}>
+    <Pressable
+      style={[styles.container, disabled && styles.disabled]}
+      onPress={onPress}
+      disabled={disabled}>
       {/* Left Icon */}
       {iconName && (
         <View style={styles.iconContainer}>
@@ -91,6 +96,9 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.transparent,
     borderBottomWidth: 0.7,
     borderBottomColor: theme.colors.textHint,
+  },
+  disabled: {
+    opacity: 0.5,
   },
   iconContainer: {
     width: 40,

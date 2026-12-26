@@ -11,6 +11,7 @@ interface DateInputFieldProps {
   placeholder?: string;
   customBackgroundColor?: string;
   onPress: () => void;
+  disabled?: boolean;
 }
 
 export const DateInputField: React.FC<DateInputFieldProps> = ({
@@ -19,14 +20,17 @@ export const DateInputField: React.FC<DateInputFieldProps> = ({
   placeholder = 'Select date',
   customBackgroundColor,
   onPress,
+  disabled = false,
 }) => {
   return (
     <Pressable
       style={[
         styles.container,
         customBackgroundColor && { backgroundColor: customBackgroundColor },
+        disabled && styles.disabled,
       ]}
-      onPress={onPress}>
+      onPress={onPress}
+      disabled={disabled}>
       {/* Left Icon */}
       {iconName && (
         <View style={styles.iconContainer}>
@@ -61,6 +65,9 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.transparent,
     borderBottomWidth: 0.7,
     borderBottomColor: theme.colors.textHint,
+  },
+  disabled: {
+    opacity: 0.5,
   },
   iconContainer: {
     width: 40,

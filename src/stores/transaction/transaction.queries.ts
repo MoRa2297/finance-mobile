@@ -9,10 +9,7 @@ export const useTransactions = (filters: TransactionFilters = {}) => {
     queryFn: ({ signal }) =>
       transactionService.getTransactions(filters, signal),
     placeholderData: keepPreviousData,
-    select: data => ({
-      transactions: data.data,
-      meta: data.meta,
-    }),
+    select: transactions => ({ transactions }),
   });
 };
 
@@ -21,5 +18,8 @@ export const useTransaction = (id: number | null) => {
     queryKey: transactionKeys.detail(id!),
     queryFn: ({ signal }) => transactionService.getTransaction(id!, signal),
     enabled: id !== null && id > 0,
+    // The API gives new ids to both rows of an edited transfer, so a kept
+    // detail can belong to a deleted row.
+    gcTime: 0,
   });
 };

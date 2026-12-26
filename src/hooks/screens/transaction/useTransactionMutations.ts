@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { useRouter } from 'expo-router';
 import {
   useCreateTransaction,
@@ -6,13 +5,11 @@ import {
   useUpdateTransaction,
   useUpdateTransfer,
 } from '@/stores/transaction/transaction.mutations';
-import { useUpdateRecurringRule } from '@/stores/recurring/recurring.mutations';
+import { parseAmount } from '@/utils/amount';
 import { isCreateableType } from '@/utils/transaction.utils';
 import {
   Transaction,
   TransactionFormTypes,
-  CreateTransactionPayload,
-  CreateTransferPayload,
   BankAccount,
   BankCard,
   Category,
@@ -29,6 +26,8 @@ interface SelectionState {
 interface UseTransactionMutationsProps {
   formType: TransactionFormTypes;
   selection: SelectionState;
+  /** `null` when the form creates a transaction. */
+  transactionId: number | null;
   existingTransaction?: Transaction | null;
 }
 
@@ -40,10 +39,10 @@ const parseDate = (dateStr: string): string => {
 export const useTransactionMutations = ({
   formType,
   selection,
+  transactionId,
   existingTransaction,
 }: UseTransactionMutationsProps) => {
   const router = useRouter();
-  const isEditing = !!existingTransaction;
   const isTransfer = formType === TransactionFormTypes.TRANSFER;
 
   const { mutateAsync: createTransaction, isPending: isCreating } =
@@ -54,119 +53,82 @@ export const useTransactionMutations = ({
     useUpdateTransaction();
   const { mutateAsync: updateTransfer, isPending: isUpdatingTransfer } =
     useUpdateTransfer();
-  const { mutateAsync: updateRecurringRule, isPending: isUpdatingRecurring } =
-    useUpdateRecurringRule();
 
   const isPending =
-    isCreating ||
-    isCreatingTransfer ||
-    isUpdating ||
-    isUpdatingTransfer ||
-    isUpdatingRecurring;
+    isCreating || isCreatingTransfer || isUpdating || isUpdatingTransfer;
 
-  const submit = useCallback(
-    async (values: {
-      money: string;
-      date: string;
-      description: string;
-      note: string;
-      recurrence: {
-        recurrent: boolean;
-        frequency?: Frequency | null;
-        endDate?: string | null;
-      };
-    }) => {
-      const dateISO = parseDate(values.date);
-      const recurrenceEndDate = values.recurrence.endDate
+  const submit = async (values: {
+    money: string;
+    date: string;
+    description: string;
+    note: string;
+    recurrence: {
+      recurrent: boolean;
+      frequency?: Frequency | null;
+      endDate?: string | null;
+    };
+  }) => {
+    const details = {
+      amount: parseAmount(values.money),
+      date: parseDate(values.date),
+      description: values.description.trim(),
+      note: values.note,
+    };
+    const recurrence = {
+      recurrent: values.recurrence.recurrent,
+      frequency: values.recurrence.frequency ?? undefined,
+      recurrenceEndDate: values.recurrence.endDate
         ? parseDate(values.recurrence.endDate)
-        : undefined;
+        : undefined,
+    };
 
-      if (isTransfer) {
-        const payload: CreateTransferPayload = {
-          amount: parseFloat(values.money),
-          date: dateISO,
-          description: values.description.trim(),
-          recurrent: values.recurrence.recurrent,
-          frequency: values.recurrence.frequency ?? undefined,
-          recurrenceEndDate,
-          note: values.note,
-          fromAccountId: selection.bankAccount?.id,
-          toAccountId: selection.toAccount?.id,
-          cardAccountId: selection.card?.id,
-          categoryId: selection.category?.id,
-        };
+    if (isTransfer) {
+      const transfer = {
+        ...details,
+        fromAccountId: selection.bankAccount?.id,
+        toAccountId: selection.toAccount?.id,
+      };
 
-        if (isEditing && existingTransaction) {
-          if (
-            existingTransaction.recurrent &&
-            existingTransaction.recurringRuleId
-          ) {
-            await updateRecurringRule({
-              id: existingTransaction.recurringRuleId,
-              payload: {
-                amount: parseFloat(values.money),
-                description: values.description.trim(),
-                frequency: values.recurrence.frequency ?? undefined,
-                endDate: recurrenceEndDate,
-                note: values.note,
-                fromAccountId: selection.bankAccount?.id,
-                toAccountId: selection.toAccount?.id,
-              },
-            });
-          } else {
-            if (!existingTransaction.transferDetailId) {
-              throw new Error(
-                'transferDetailId not found on existing transaction',
-              );
-            }
-            await updateTransfer({
-              transferDetailId: existingTransaction.transferDetailId,
-              payload,
-            });
-          }
-        } else {
-          await createTransfer(payload);
-        }
+      if (transactionId === null) {
+        await createTransfer({ ...transfer, ...recurrence });
       } else {
-        if (!isCreateableType(formType)) return;
-
-        const payload: CreateTransactionPayload = {
-          amount: parseFloat(values.money),
-          date: dateISO,
-          description: values.description.trim(),
-          recurrent: values.recurrence.recurrent,
-          frequency: values.recurrence.frequency ?? undefined,
-          recurrenceEndDate,
-          note: values.note,
-          type: formType,
-          categoryId: selection.category?.id,
-          bankAccountId: selection.bankAccount?.id,
-          cardAccountId: selection.card?.id,
-        };
-
-        if (isEditing && existingTransaction) {
-          await updateTransaction({ id: existingTransaction.id, payload });
-        } else {
-          await createTransaction(payload);
+        if (!existingTransaction?.transferDetailId) {
+          throw new Error('transferDetailId not found on existing transaction');
         }
+        await updateTransfer({
+          transferDetailId: existingTransaction.transferDetailId,
+          payload: transfer,
+        });
       }
+    } else {
+      if (!isCreateableType(formType)) return;
 
-      router.back();
-    },
-    [
-      isTransfer,
-      isEditing,
-      existingTransaction,
-      formType,
-      selection,
-      createTransaction,
-      createTransfer,
-      updateTransaction,
-      updateTransfer,
-      updateRecurringRule,
-      router,
-    ],
-  );
+      const transaction = {
+        ...details,
+        type: formType,
+        categoryId: selection.category?.id,
+        bankAccountId: selection.bankAccount?.id,
+      };
+
+      if (transactionId === null) {
+        await createTransaction({
+          ...transaction,
+          ...recurrence,
+          cardAccountId: selection.card?.id,
+        });
+      } else {
+        await updateTransaction({
+          id: transactionId,
+          payload: {
+            ...transaction,
+            cardAccountId: selection.card?.id ?? null,
+          },
+        });
+      }
+    }
+
+    router.back();
+  };
 
   return { submit, isPending };
 };

@@ -5,6 +5,7 @@ import { SheetManager } from 'react-native-actions-sheet';
 import dayjs from 'dayjs';
 
 import { Frequency } from '@/types';
+import { getYearRange } from '@/utils';
 import { SelectInput } from '@components/ui/SelectInput';
 import { SwitchInput } from '@components/ui/SwitchInput';
 import { DateInputField } from '@components/ui/DateInputField';
@@ -58,6 +59,7 @@ export const RecurrenceSelector: FC<RecurrenceSelectorProps> = ({
         day: String(prevDate.date()),
         month: String(prevDate.month() + 1),
         year: String(prevDate.year()),
+        years: getYearRange({ yearsBack: 0, yearsAhead: 14 }),
       },
     });
 
@@ -93,6 +95,7 @@ export const RecurrenceSelector: FC<RecurrenceSelectorProps> = ({
             iconName="repeat-outline"
             valueBordered
             onPress={handleOpenFrequencySheet}
+            disabled={disabled}
           />
 
           <DateInputField
@@ -100,6 +103,7 @@ export const RecurrenceSelector: FC<RecurrenceSelectorProps> = ({
             iconName="calendar-outline"
             placeholder={t('recurrence.endDatePlaceholder')}
             onPress={handleOpenEndDatePicker}
+            disabled={disabled}
           />
         </>
       )}

@@ -5,5 +5,6 @@
   "lowercaseLetter": "Must contain at least one lowercase letter",
   "uppercaseLetter": "Must contain at least one uppercase letter",
   "symbol": "Must contain at least one symbol",
-  "number": "Must contain at least one number"
+  "number": "Must contain at least one number",
+  "amount": "Enter an amount with two decimals at most, for example 12.50"
 }

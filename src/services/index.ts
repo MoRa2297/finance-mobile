@@ -9,7 +9,4 @@ export type {
   UpdateProfilePayload,
   ChangePasswordPayload,
 } from './auth.service';
-export type {
-  TransactionListResponse,
-  TransferDetailResponse,
-} from './transaction.service';
+export type { TransferDetailResponse } from './transaction.service';

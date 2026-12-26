@@ -5,13 +5,13 @@ import { useTranslation } from 'react-i18next';
 
 import { theme } from '@/config/theme';
 import { GLOBAL_BORDER_RADIUS, HORIZONTAL_PADDING } from '@/config/constants';
-import { ScreenContainer } from '@components/ui/ScreenContainer';
 import { InputIconField } from '@components/ui/InputIconField';
 import { Button } from '@components/ui/Button';
 import { Alert } from '@components/ui/Alert';
 import { SelectInput } from '@components/ui/SelectInput';
 import { SelectPickerInput } from '@components/ui/SelectPickerInput';
 import { Header } from '@components/ui/Header';
+import { FormFrame, LoadStatus } from '@components/common';
 import { useBankCardForm } from '@hooks/screens/bankCards';
 
 export default function BankCardFormScreen() {
@@ -20,30 +20,42 @@ export default function BankCardFormScreen() {
   const {
     formik,
     isEditing,
+    loadState,
     firstError,
     alertVisible,
     setAlertVisible,
     handleSubmit,
+    handleRetryLoad,
     handleOpenCardTypeSheet,
     handleOpenBankAccountSheet,
     handleOpenMonthPicker,
     handleOpenYearPicker,
   } = useBankCardForm();
 
+  const header = (
+    <Header
+      left={{ type: 'back', variant: 'text', text: t('common:cancel') }}
+      center={{
+        type: 'title',
+        title: isEditing
+          ? t('bankCardsPage:headerTitleEdit')
+          : t('bankCardsPage:headerTitleNew'),
+      }}
+    />
+  );
+
+  if (loadState !== 'ready') {
+    return (
+      <FormFrame>
+        {header}
+        <LoadStatus state={loadState} onRetry={handleRetryLoad} />
+      </FormFrame>
+    );
+  }
+
   return (
-    <ScreenContainer
-      style={styles.container}
-      horizontalPadding={false}
-      forceNoBottomPadding>
-      <Header
-        left={{ type: 'back', variant: 'text', text: t('common:cancel') }}
-        center={{
-          type: 'title',
-          title: isEditing
-            ? t('bankCardsPage:headerTitleEdit')
-            : t('bankCardsPage:headerTitleNew'),
-        }}
-      />
+    <FormFrame>
+      {header}
 
       <View style={styles.formContainer}>
         <View style={styles.topSection}>
@@ -121,12 +133,11 @@ export default function BankCardFormScreen() {
         primaryButtonText={t('bankCardsPage:alertButtonText')}
         onPrimaryPress={() => setAlertVisible(false)}
       />
-    </ScreenContainer>
+    </FormFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.colors.secondaryBK },
   formContainer: { flex: 1 },
   topSection: { paddingHorizontal: HORIZONTAL_PADDING, paddingTop: 15, gap: 5 },
   sectionLabel: { color: theme.colors.textHint },

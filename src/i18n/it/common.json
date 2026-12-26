@@ -1,5 +1,13 @@
 {
   "retry": "Riprova",
+  "loadError": {
+    "title": "Dati non caricati",
+    "subtitle": "Controlla la connessione, poi riprova."
+  },
+  "notFound": {
+    "title": "Questo elemento non esiste più",
+    "subtitle": "È stato eliminato. Torna indietro e aggiorna la lista."
+  },
   "welcome": "Benvenuto",
   "continue": "Continua",
   "confirm": "Conferma",

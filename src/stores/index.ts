@@ -1,5 +1,6 @@
 // Auth
 export { useAuthStore } from './auth/useAuthStore';
+export { useSessionStatus } from './auth/useSessionStatus';
 export { authSelectors } from './auth/auth.selectors';
 export type { AuthState, User, RegisterPayload } from './auth/auth.types';
 // UI

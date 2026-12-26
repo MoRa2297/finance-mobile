@@ -1,11 +1,13 @@
 import { Redirect } from 'expo-router';
-import { useAuthStore } from '@/stores';
+import { useSessionStatus } from '@/stores';
 import { ROUTES } from '@/config/constants';
 
 export default function Index() {
-  const isAuthenticated = useAuthStore(state => state.isAuthenticated);
+  const sessionStatus = useSessionStatus();
 
-  if (isAuthenticated) {
+  if (sessionStatus === 'reading') return null;
+
+  if (sessionStatus === 'signedIn') {
     return <Redirect href={ROUTES.HOME} />;
   }
 

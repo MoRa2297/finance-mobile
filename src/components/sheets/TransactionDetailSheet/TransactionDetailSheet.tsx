@@ -81,7 +81,7 @@ export const TransactionDetailSheet: FC<
             {transaction.amount.toFixed(2)} €
           </Text>
           <Text style={styles.date}>
-            {dayjs(transaction.date).format('DD MMMM YYYY')}
+            {dayjs(transaction.date.slice(0, 10)).format('DD MMMM YYYY')}
           </Text>
         </View>
 
