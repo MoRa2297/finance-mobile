@@ -57,10 +57,10 @@ export const RecurringRuleForm: FC<IRecurringRuleFormProps> = ({ rule }) => {
 
       <View style={styles.topSection}>
         <Text category="p2" style={styles.sectionLabel}>
-          {t('form.amount')}
+          {t('common:amountInEuros')}
         </Text>
         <InputIconField
-          placeholder={t('form.amount')}
+          placeholder={t('common:amountInEuros')}
           value={values.amount}
           onChange={handleAmountChange}
           keyboardType="numeric"
@@ -132,7 +132,7 @@ export const RecurringRuleForm: FC<IRecurringRuleFormProps> = ({ rule }) => {
           visible
           title={t('form.notSaved')}
           subtitle={alertReason}
-          primaryButtonText={t('closeAlert')}
+          primaryButtonText={t('common:gotIt')}
           onPrimaryPress={handleAlertClose}
         />
       )}

@@ -151,7 +151,9 @@ export const MonthSwipePicker: FC<IMonthSwipePickerProps> = ({
         <Pressable
           style={[styles.arrowButton, styles.arrowLeft]}
           onPress={handlePrevious}
-          hitSlop={10}>
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={t('common:previousMonth')}>
           <Icon
             name="chevron-left-outline"
             color={theme.colors.basic100}
@@ -185,7 +187,9 @@ export const MonthSwipePicker: FC<IMonthSwipePickerProps> = ({
         <Pressable
           style={[styles.arrowButton, styles.arrowRight]}
           onPress={handleNext}
-          hitSlop={10}>
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={t('common:nextMonth')}>
           <Icon
             name="chevron-right-outline"
             color={theme.colors.basic100}

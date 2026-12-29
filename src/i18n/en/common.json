@@ -2,13 +2,19 @@
   "retry": "Retry",
   "checkConnection": "Check your connection, then try again.",
   "tryLater": "Try again later.",
+  "requestRefused": "The server did not accept the request.",
+  "outdatedList": {
+    "title": "The list is not up to date"
+  },
   "loadError": {
     "title": "The data did not load"
   },
   "notFound": {
     "title": "This item no longer exists",
-    "subtitle": "It was deleted. Go back to the list."
+    "subtitle": "It may have been deleted. Go back to the list."
   },
+  "gotIt": "Got it",
+  "amountInEuros": "Amount, in euros",
   "welcome": "Welcome",
   "continue": "Continue",
   "back": "Back",
@@ -34,6 +40,8 @@
     "budgets": "Budgets",
     "more": "More"
   },
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
   "month": {
     "january": "January",
     "february": "February",

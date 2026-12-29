@@ -104,6 +104,9 @@ export default function AuthLayout() {
 
       <Stack.Screen name="recurring-rules/index" />
       <Stack.Screen name="recurring-rules/recurring-rule-form" />
+
+      <Stack.Screen name="budgets/new-budget" />
+      <Stack.Screen name="budgets/edit-budget" />
     </Stack>
   );
 }

@@ -1,13 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { NetworkMode } from '@tanstack/react-query';
+import { FAIL_WITHOUT_NETWORK } from '@/config/mutation-network-mode';
 import recurringService, {
   UpdateRecurringRulePayload,
 } from '@/services/recurring.service';
 import { recurringKeys } from './recurring.keys';
-
-// Without a network the error arrives now. By default the request would wait,
-// and start by itself when the network returns.
-const FAIL_WITHOUT_NETWORK: NetworkMode = 'always';
 
 export const useUpdateRecurringRule = () => {
   const queryClient = useQueryClient();

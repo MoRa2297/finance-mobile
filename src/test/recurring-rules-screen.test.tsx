@@ -3,11 +3,8 @@ import { fireEvent, waitFor, within } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 import { ActionSheetIOS, ActivityIndicator } from 'react-native';
 
-import {
-  buildBankAccount,
-  buildCategory,
-  buildRule,
-} from './build-recurring-rule';
+import { buildCategory } from './build-category';
+import { buildBankAccount, buildRule } from './build-recurring-rule';
 import {
   FakeApiFailure,
   getWrites,
@@ -16,12 +13,11 @@ import {
 } from './fake-api';
 import {
   chooseOption,
-  getSpokenElement,
   LIST_URL,
   openScreenAt,
   serveRules,
-  waitForPendingAnswers,
 } from './recurring-rules-app';
+import { getSpokenElement, waitForPendingAnswers } from './render-app';
 
 const DELETE_QUESTION = 'Delete “Rent”?';
 const DELETE_FAILURE = 'The recurring item was not deleted. Try again later.';
@@ -68,6 +64,7 @@ describe('the list of the recurring rules', () => {
     openScreenAt(LIST_URL);
 
     expect(await screen.findByText('Retry')).toBeTruthy();
+    expect(screen.getByText('Try again later.')).toBeTruthy();
     expect(screen.queryByText('No recurring items')).toBeNull();
   });
 
@@ -495,6 +492,7 @@ describe('the outdated list', () => {
 
     await chooseOption('Rent', 'Pause');
     expect(await screen.findByText(OUTDATED_NOTICE)).toBeTruthy();
+    expect(screen.getByText('Try again later.')).toBeTruthy();
     expect(screen.getByText('Rent')).toBeTruthy();
     isListBroken = false;
     fireEvent.press(screen.getByText('Retry'));

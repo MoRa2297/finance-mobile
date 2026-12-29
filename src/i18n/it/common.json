@@ -2,13 +2,19 @@
   "retry": "Riprova",
   "checkConnection": "Controlla la connessione, poi riprova.",
   "tryLater": "Riprova più tardi.",
+  "requestRefused": "Il server non ha accettato la richiesta.",
+  "outdatedList": {
+    "title": "Lista non aggiornata"
+  },
   "loadError": {
     "title": "Dati non caricati"
   },
   "notFound": {
     "title": "Questo elemento non esiste più",
-    "subtitle": "È stato eliminato. Torna alla lista."
+    "subtitle": "Forse è stato eliminato. Torna alla lista."
   },
+  "gotIt": "Capito",
+  "amountInEuros": "Importo, in euro",
   "welcome": "Benvenuto",
   "continue": "Continua",
   "back": "Indietro",
@@ -34,6 +40,8 @@
     "budgets": "Budget",
     "more": "Altro"
   },
+  "previousMonth": "Mese precedente",
+  "nextMonth": "Mese successivo",
   "month": {
     "january": "Gennaio",
     "february": "Febbraio",

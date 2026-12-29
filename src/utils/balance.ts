@@ -1,5 +1,6 @@
 import type { Dayjs } from 'dayjs';
 import type { BankAccount, Transaction } from '@/types';
+import { toCalendarMonth } from './date';
 
 interface IBalanceInput {
   accounts: Pick<BankAccount, 'id' | 'startingBalance'>[];
@@ -27,7 +28,7 @@ const getSignedAmount = ({
 // The API sends a calendar day as midnight UTC: comparing the text keeps the
 // day the same in every time zone.
 const isWithinMonth = (date: string, upToMonth: Dayjs): boolean =>
-  date.slice(0, 7) <= upToMonth.format('YYYY-MM');
+  date.slice(0, 7) <= toCalendarMonth(upToMonth);
 
 export const calculateBalance = ({
   accounts,

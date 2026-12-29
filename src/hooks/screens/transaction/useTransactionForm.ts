@@ -93,10 +93,7 @@ export const useTransactionForm = () => {
   const validationSchema = useMemo(
     () =>
       Yup.object({
-        money: amountAboveZeroSchema({
-          notAboveZero: t('transactionPage:errors.moneyRequired'),
-          invalid: t('validation:amount'),
-        }),
+        money: amountAboveZeroSchema(t),
         description: Yup.string()
           .trim()
           .required(t('transactionPage:errors.descriptionRequired')),

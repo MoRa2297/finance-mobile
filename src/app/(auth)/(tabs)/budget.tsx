@@ -1,32 +1,76 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from '@ui-kitten/components';
+import { useTranslation } from 'react-i18next';
 
 import { theme } from '@/config/theme';
+import { LoadStatus } from '@components/common';
+import { BudgetList } from '@components/screens/budgets';
+import { IconButton } from '@components/ui/Button';
+import { Header } from '@components/ui/Header';
+import { MonthSwipePicker } from '@components/ui/MonthSwipePicker';
 import { ScreenContainer } from '@components/ui/ScreenContainer';
-import { Icon } from '@components/ui/Icon';
+import { TopRoundedContainer } from '@components/ui/TopRoundedContainer';
+import { useBudgetsScreen } from '@hooks/screens/budgets';
 
 export default function BudgetScreen() {
+  const { t } = useTranslation('budgetsPage');
+
+  const {
+    budgets,
+    isMoneyVisible,
+    loadState,
+    isListOutdated,
+    loadFailureAdviceKey,
+    isRefetching,
+    handleSelectMonth,
+    handleRetry,
+    handleOpenNewBudget,
+    handleOpenBudget,
+  } = useBudgetsScreen();
+
   return (
     <ScreenContainer
       style={styles.container}
       horizontalPadding={false}
-      forceNoBottomPadding>
-      <View style={styles.content}>
-        <View style={styles.iconContainer}>
-          <Icon
-            name="pie-chart-outline"
-            color={theme.colors.primary}
-            size={64}
-          />
+      forceNoBottomPadding
+      statusBarBackground={theme.colors.primaryBK}>
+      <TopRoundedContainer height="16%">
+        <Header
+          center={{ type: 'title', title: t('headerTitle') }}
+          right={{
+            type: 'custom',
+            render: () => (
+              <IconButton
+                iconName="plus-outline"
+                onPress={handleOpenNewBudget}
+                accessibilityLabel={t('newBudget')}
+              />
+            ),
+          }}
+        />
+        <View style={styles.monthPicker}>
+          <MonthSwipePicker onSelectMonth={handleSelectMonth} />
         </View>
-        <Text category="h5" style={styles.title}>
-          Coming Soon
-        </Text>
-        <Text category="p1" style={styles.subtitle}>
-          Budget management is on its way.{'\n'}Stay tuned!
-        </Text>
-      </View>
+      </TopRoundedContainer>
+
+      {loadState === 'ready' ? (
+        <BudgetList
+          budgets={budgets}
+          isMoneyVisible={isMoneyVisible}
+          isListOutdated={isListOutdated}
+          loadFailureAdviceKey={loadFailureAdviceKey}
+          isRefetching={isRefetching}
+          onRetry={handleRetry}
+          onBudgetPress={handleOpenBudget}
+          onCreatePress={handleOpenNewBudget}
+        />
+      ) : (
+        <LoadStatus
+          state={loadState}
+          failureAdviceKey={loadFailureAdviceKey}
+          onRetry={handleRetry}
+        />
+      )}
     </ScreenContainer>
   );
 }
@@ -36,29 +80,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.secondaryBK,
   },
-  content: {
-    flex: 1,
+  monthPicker: {
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 16,
-    paddingHorizontal: 40,
-  },
-  iconContainer: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: theme.colors.primary + '20',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  title: {
-    color: theme.colors.basic100,
-    textAlign: 'center',
-  },
-  subtitle: {
-    color: theme.colors.textHint,
-    textAlign: 'center',
-    lineHeight: 22,
+    paddingBottom: theme.spacing.sm,
   },
 });

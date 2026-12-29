@@ -9,6 +9,9 @@ type TLoadableQuery = Pick<
   'data' | 'error' | 'fetchStatus' | 'isPlaceholderData' | 'refetch'
 >;
 
+type TListQuery = TLoadableQuery &
+  Pick<UseQueryResult, 'isRefetchError' | 'isRefetching' | 'isPaused'>;
+
 // Without a network, a placeholder of another month would stay on the screen.
 const isMissing = (query: TLoadableQuery): boolean =>
   query.data === undefined ||
@@ -27,5 +30,35 @@ export const getLoadState = (queries: TLoadableQuery[]): TLoadState => {
     : 'error';
 };
 
+/** Only a single item can be deleted. A list that answers 404 has failed. */
+export const getLoadStateWithoutNotFound = (
+  queries: TLoadableQuery[],
+): Exclude<TLoadState, 'notFound'> => {
+  const loadState = getLoadState(queries);
+  return loadState === 'notFound' ? 'error' : loadState;
+};
+
+/** The query that has no data and stopped: it failed, or waits for the network. */
+export const findStoppedQuery = <TQuery extends TLoadableQuery>(
+  queries: TQuery[],
+): TQuery | undefined =>
+  queries.find(query => isMissing(query) && query.fetchStatus !== 'fetching');
+
 export const refetchMissing = (queries: TLoadableQuery[]): void =>
   queries.filter(isMissing).forEach(query => query.refetch());
+
+export const isShowingOldData = (query: TListQuery): boolean =>
+  query.isRefetchError || query.isPaused;
+
+export const getListLoadState = ({
+  query,
+  isEmpty,
+}: {
+  query: TListQuery;
+  isEmpty: boolean;
+}): Exclude<TLoadState, 'notFound'> => {
+  // An empty list can be old: during its refetch it cannot say that it is empty.
+  if (isEmpty && query.isRefetching) return 'loading';
+
+  return getLoadStateWithoutNotFound([query]);
+};

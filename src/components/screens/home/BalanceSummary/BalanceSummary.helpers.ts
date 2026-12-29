@@ -1,7 +1,7 @@
 import type { Dayjs } from 'dayjs';
 import { BankAccount, Transaction } from '@/types';
-import { formatEuro } from '@/utils/amount';
 import { calculateBalance } from '@/utils/balance';
+import { toCalendarMonth } from '@/utils/date';
 
 export interface BalanceData {
   totalIncome: number;
@@ -21,7 +21,7 @@ export const filterTransactionsByMonth = (
 ): Transaction[] => {
   if (!selectedDate) return transactions;
 
-  const month = selectedDate.format('YYYY-MM');
+  const month = toCalendarMonth(selectedDate);
   return transactions.filter(({ date }) => date.startsWith(month));
 };
 
@@ -49,9 +49,4 @@ export const buildBalanceSummary = (
   });
 
   return { totalIncome, totalExpense, totalResidue };
-};
-
-export const formatMoney = (amount: number, visible: boolean): string => {
-  if (!visible) return '--';
-  return formatEuro(amount);
 };

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useDeleteRecurringRule } from '@/stores/recurring';
 import type { RecurringRuleWithRelations } from '@/types';
 import { isNotFoundError } from '@/utils/api-error';
-import { getFailureAdviceKey } from './write-failure-text';
+import { getFailureAdviceKey } from '@/utils/failure-advice-key';
 
 export const useRecurringRuleDeletion = () => {
   const deleteRule = useDeleteRecurringRule();

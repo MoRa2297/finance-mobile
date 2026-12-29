@@ -97,7 +97,7 @@ declare module 'react-native-actions-sheet' {
       };
     }>;
     'select-category-sheet': SheetDefinition<{
-      payload: { type: CategoryType };
+      payload: { type: CategoryType; excludedCategoryIds?: number[] };
       returnValue: { item: Category };
     }>;
     'select-card-sheet': SheetDefinition<{

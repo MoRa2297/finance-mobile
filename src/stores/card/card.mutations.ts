@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import cardService from '@/services/card.service';
 import { cardKeys } from './card.keys';
+import { budgetKeys } from '@/stores/budget/budget.keys';
 import { recurringKeys } from '@/stores/recurring/recurring.keys';
 import { transactionKeys } from '@/stores/transaction/transaction.keys';
 import { BankCard, EditBankCard } from '@/types';
@@ -62,9 +63,9 @@ export const useDeleteCard = () => {
       queryClient.removeQueries({
         queryKey: cardKeys.detail(deletedId),
       });
-      // Invalidate transactions — they may reference this card
       queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
       queryClient.invalidateQueries({ queryKey: recurringKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: budgetKeys.lists() });
     },
   });
 };

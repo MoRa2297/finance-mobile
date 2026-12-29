@@ -22,6 +22,7 @@ export default function RecurringRulesScreen() {
     ruleCountInTab,
     hasRulesBeyondLimit,
     loadState,
+    loadFailureAdviceKey,
     bottomTabHeight,
     ruleToDelete,
     deleteFailureAdviceKey,
@@ -55,7 +56,11 @@ export default function RecurringRulesScreen() {
 
       <View style={styles.listContainer}>
         {loadState !== 'ready' ? (
-          <LoadStatus state={loadState} onRetry={handleRetry} />
+          <LoadStatus
+            state={loadState}
+            failureAdviceKey={loadFailureAdviceKey}
+            onRetry={handleRetry}
+          />
         ) : (
           <RecurringRuleList
             rules={rules}
@@ -65,6 +70,7 @@ export default function RecurringRulesScreen() {
             bottomPadding={bottomTabHeight}
             areRowsDisabled={isWriting}
             shouldShowOutdatedNotice={shouldShowOutdatedNotice}
+            loadFailureAdviceKey={loadFailureAdviceKey}
             isRefetching={isRefetching}
             onRulePress={handleOpenForm}
             onOptionsPress={handleOptionsPress}
@@ -101,7 +107,7 @@ export default function RecurringRulesScreen() {
           visible
           title={t(updateFailure.titleKey)}
           subtitle={t(updateFailure.adviceKey)}
-          primaryButtonText={t('closeAlert')}
+          primaryButtonText={t('common:gotIt')}
           onPrimaryPress={handleUpdateFailureClose}
         />
       )}

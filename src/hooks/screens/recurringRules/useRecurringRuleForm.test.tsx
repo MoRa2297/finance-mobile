@@ -4,7 +4,8 @@ import { SheetManager } from 'react-native-actions-sheet';
 
 import '@/i18n';
 import { AppProviders } from '@/test/app-providers';
-import { buildCategory, buildRule } from '@/test/build-recurring-rule';
+import { buildCategory } from '@/test/build-category';
+import { buildRule } from '@/test/build-recurring-rule';
 import {
   FakeApiFailure,
   getWrites,
@@ -113,12 +114,12 @@ describe('useRecurringRuleForm, on a save', () => {
     {
       problem: 'an amount of zero',
       rule: buildRule({ amount: 0 }),
-      reason: 'Enter an amount greater than zero, for example 12.50',
+      reason: 'Enter an amount greater than zero, for example 12.50.',
     },
     {
       problem: 'a negative amount',
       rule: buildRule({ amount: -5 }),
-      reason: 'Enter an amount greater than zero, for example 12.50',
+      reason: 'Enter an amount greater than zero, for example 12.50.',
     },
     {
       problem: 'a description of spaces',

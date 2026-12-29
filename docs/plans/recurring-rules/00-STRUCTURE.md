@@ -46,8 +46,7 @@ src/
 │       ├── useRecurringRuleFormScreen.ts
 │       ├── useRecurringRuleForm.ts
 │       ├── recurring-rule-form-values.ts
-│       ├── recurring-rule-form-schema.ts
-│       └── write-failure-text.ts
+│       └── recurring-rule-form-schema.ts
 ├── i18n/                                            `recurringRulesPage.json` new, `common.json` and
 │                                                    `settingsPage.json` changed, in two languages
 ├── services/
@@ -61,6 +60,7 @@ src/
 ├── types/RecurrencyRule.ts                          changed
 └── utils/
     ├── amount.ts, api-error.ts, date.ts, load-state.ts        changed
+    ├── failure-advice-key.ts                       new
     ├── field-accessibility-label.ts                 new
     ├── frequency-text-key.ts                        new
     └── transaction-type-look.ts                     new
@@ -95,11 +95,11 @@ src/
 | `useRecurringRuleForm.ts`       | Receives the rule. Checks, saves, closes, opens the sheets of choice                                                                                                          | `useRecurringRuleForm`                                                              |
 | `recurring-rule-form-values.ts` | From the rule to the fields, and from the fields to the data to send                                                                                                          | `IRecurringRuleFormValues`, `toFormValues`, `toUpdatePayload`                       |
 | `recurring-rule-form-schema.ts` | The checks of the fields, and the first error in the order of the form                                                                                                        | `buildRecurringRuleFormSchema`, `getFirstError`                                     |
-| `write-failure-text.ts`         | The text of a failed write: "Check your connection" if no answer arrived, "Try again later" if the server answered with an error. The pause, the form and the deletion use it | `getFailureAdviceKey`                                                               |
+| `failure-advice-key.ts`         | The text of a failed write or of a failed read: "Check your connection" if no answer arrived, "Try again later" if the server answered with an error, "The server did not accept the request" if it refused. The rules and the budgets use it | `getFailureAdviceKey`, `getLoadFailureAdviceKey`                                                               |
 | `RecurringRuleCard.helpers.ts`  | What the row shows. The day of today arrives as a parameter                                                                                                                   | `isRuleEnded`, `isAccountMissing`, `isCategoryMissing`, `getCategoryOrAccountsText` |
 
 `hasCategoryField` is false for a transfer. It shows the field and makes it mandatory
-(`useRecurringRuleForm.ts`, `recurring-rule-form-schema.ts:38`).
+(`useRecurringRuleForm.ts`, `recurring-rule-form-schema.ts`).
 
 ### Screen
 
@@ -107,7 +107,7 @@ src/
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `recurring-rules/index.tsx`               | Header, tabs, list, confirmation of the deletion, notice of a failed pause                                       | nothing                                                                                                                                                                                              |
 | `recurring-rules/recurring-rule-form.tsx` | The loading or the error, then the form                                                                          | `id` from the address                                                                                                                                                                                |
-| `RecurringRuleList.tsx`                   | The rows, the notice above 100 rules, the notice of an old list, the text of an empty list                       | `rules`, `ruleCountInTab`, `hasRulesBeyondLimit`, `isShowingActiveRules`, `bottomPadding`, `areRowsDisabled`, `shouldShowOutdatedNotice`, `isRefetching`, `onRulePress`, `onOptionsPress`, `onRetry` |
+| `RecurringRuleList.tsx`                   | The rows, the notice above 100 rules, the notice of an old list, the text of an empty list                       | `rules`, `ruleCountInTab`, `hasRulesBeyondLimit`, `isShowingActiveRules`, `bottomPadding`, `areRowsDisabled`, `shouldShowOutdatedNotice`, `loadFailureAdviceKey`, `isRefetching`, `onRulePress`, `onOptionsPress`, `onRetry` |
 | `RecurringRuleCard.tsx`                   | Icon, description, amount, frequency, category or accounts, labels                                               | `rule`, `onPress`, `onOptionsPress`, `isDisabled`                                                                                                                                                    |
 | `RecurringRuleForm.tsx`                   | Header, six fields, the read-only box, "Save" and the notice                                                     | `rule`                                                                                                                                                                                               |
 | `ReadOnlyRuleDetails.tsx`                 | Type, start date, account and card. A transfer shows its two accounts. A missing account reads "Account deleted" | `rule`                                                                                                                                                                                               |
@@ -139,8 +139,9 @@ therefore reach the two (`RecurringRuleCard.tsx:102`).
 
 `common.json` has the new texts `save`, `done`, `back`, `checkConnection` and `tryLater`. A failed
 pause, save or deletion shows `common:checkConnection` when no answer arrived, and `common:tryLater`
-when the server answered with an error. A failed load and an old list always show
-`common:checkConnection`.
+when the server answered with an error, and `common:requestRefused` when it refused. A failed load and
+an old list follow the same rule. `OutdatedListNotice` and `FormLoadStatus`, in `components/common`,
+show them.
 
 ## Who imports whom
 
@@ -168,25 +169,25 @@ The other stores import only `recurring.keys.ts`, which imports nothing. So ther
 
 | What happens                                      | What the person sees                                                                                                   | Where                                                         |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| The list does not load, or the network is missing | A message and "Retry", never an empty list                                                                             | `load-state.ts:19`, `LoadStatus`                              |
+| The list does not load, or the network is missing | A message and "Retry", never an empty list                                                                             | `getListLoadState`, `LoadStatus`                              |
 | The tab is empty                                  | "No recurring items", with a different text for each tab                                                               | `RecurringRuleList.tsx:86`                                    |
-| An empty tab reads itself again                   | The loading, not "No recurring items"                                                                                  | `useRecurringRulesScreen.ts:70`                               |
-| There are more than 100 rules                     | A notice above the rows, with the two numbers                                                                          | `useRecurringRulesScreen.ts:57`                               |
-| The pause fails                                   | A notice, with a text that depends on whether the server answered. The row stays                                       | `useRecurringRulesScreen.ts:25`, `write-failure-text.ts`      |
-| The pause answers 404                             | A notice: the rule no longer exists. The list reads itself again, so the row goes away                                 | `useRecurringRulesScreen.ts:26`                               |
-| The deletion fails                                | The error in the confirmation, which stays open. The text depends on whether the server answered. "Delete" tries again | `useRecurringRuleDeletion.ts:13`, `write-failure-text.ts`     |
+| An empty tab reads itself again                   | The loading, not "No recurring items"                                                                                  | `getListLoadState` in `load-state.ts`                               |
+| There are more than 100 rules                     | A notice above the rows, with the two numbers                                                                          | `hasRulesBeyondLimit` in `useRecurringRulesScreen.ts`                               |
+| The pause fails                                   | A notice, with a text that says if the network, the server or a refusal is the cause. The row stays                                       | `getUpdateFailureKeys` in `useRecurringRulesScreen.ts`, `failure-advice-key.ts`      |
+| The pause answers 404                             | A notice: the rule no longer exists. The list reads itself again, so the row goes away                                 | `getUpdateFailureKeys` in `useRecurringRulesScreen.ts`                               |
+| The deletion fails                                | The error in the confirmation, which stays open. The text says if the network, the server or a refusal is the cause. "Delete" tries again | `useRecurringRuleDeletion.ts:13`, `failure-advice-key.ts`     |
 | The deletion answers 404                          | It counts as deleted. The confirmation closes                                                                          | `useRecurringRuleDeletion.ts:29`                              |
-| The action succeeds, but the list does not reload | "The list is not up to date" above the old rows, with "Retry"                                                          | `useRecurringRulesScreen.ts:63`                               |
-| The action and the reload both fail               | Only the first error. The notice of the old list appears when it closes                                                | `useRecurringRulesScreen.ts:65`                               |
+| The action succeeds, but the list does not reload | "The list is not up to date" above the old rows, with "Retry"                                                          | `isShowingOldData` in `load-state.ts`                               |
+| The action and the reload both fail               | Only the first error. The notice of the old list appears when it closes                                                | `shouldShowOutdatedNotice` in `useRecurringRulesScreen.ts`                               |
 | The form opens on a deleted rule                  | "This item no longer exists". The lists read themselves again, so the row goes away                                    | `recurring.queries.ts:21`                                     |
 | The rule of the form does not load                | A message and "Retry"                                                                                                  | `useRecurringRuleFormScreen.ts`                               |
-| The category was deleted                          | An empty field. "Save" asks for a category, only for incomes and expenses                                              | `recurring-rule-form-schema.ts:38`                            |
+| The category was deleted                          | An empty field. "Save" asks for a category, only for incomes and expenses                                              | `recurring-rule-form-schema.ts`                            |
 | A field is not valid                              | A notice with the first error. The app sends nothing                                                                   | `useRecurringRuleForm.ts:67`                                  |
-| The save fails                                    | A notice, with a text that depends on whether the server answered. The written data stays, and "Save" tries again      | `useRecurringRuleForm.ts:36`, `write-failure-text.ts`         |
+| The save fails                                    | A notice, with a text that says if the network, the server or a refusal is the cause. The written data stays, and "Save" tries again      | `useRecurringRuleForm.ts:36`, `failure-advice-key.ts`         |
 | The save answers 404                              | A notice: the rule or its category no longer exists. The form stays open                                               | `useRecurringRuleForm.ts:19`                                  |
-| The network is missing during a write             | The error arrives immediately. The write does not start later by itself                                                | `recurring.mutations.ts:10`                                   |
+| The network is missing during a write             | The error arrives immediately. The write does not start later by itself                                                | `mutation-network-mode.ts`                                    |
 | The person leaves the form during the save        | The success does not go back a second time                                                                             | `useRecurringRuleForm.ts:50`                                  |
-| A double tap during a write                       | One request. The rows, the menus and the fields are disabled                                                           | `useRecurringRulesScreen.ts:59`, `useRecurringRuleForm.ts:65` |
+| A double tap during a write                       | One request. The rows, the menus and the fields are disabled                                                           | `isWriting` in `useRecurringRulesScreen.ts`, `useRecurringRuleForm.ts:65` |
 
 **Two taps before the screen draws again can send two requests.** This does no harm. A second
 deletion answers 404 and counts as deleted. A second pause or save writes the same data. The form

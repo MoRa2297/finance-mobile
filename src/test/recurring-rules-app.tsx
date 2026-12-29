@@ -1,19 +1,14 @@
-import { act, fireEvent } from '@testing-library/react-native';
-import { Slot } from 'expo-router';
-import { renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent } from '@testing-library/react-native';
+import { screen } from 'expo-router/testing-library';
 import { ActionSheetIOS } from 'react-native';
 
 import SettingsScreen from '@/app/(auth)/(tabs)/settings';
 import RecurringRulesScreen from '@/app/(auth)/recurring-rules/index';
 import RecurringRuleFormScreen from '@/app/(auth)/recurring-rules/recurring-rule-form';
-import '@/i18n';
 import type { RecurringRuleWithRelations } from '@/types';
-import { AppProviders } from './app-providers';
 import { FakeApiFailure, installFakeApi } from './fake-api';
 import type { IFakeRequest } from './fake-api';
-import { UiKittenProviders } from './ui-kitten-providers';
-
-type TElement = ReturnType<typeof screen.getByText>;
+import { renderApp } from './render-app';
 
 export const LIST_URL = '/recurring-rules';
 
@@ -53,29 +48,14 @@ export const serveRules = (
 };
 
 export const openScreenAt = (initialUrl: string) =>
-  renderRouter(
-    {
-      _layout: () => (
-        <UiKittenProviders>
-          <AppProviders>
-            <Slot />
-          </AppProviders>
-        </UiKittenProviders>
-      ),
+  renderApp({
+    screens: {
       '(auth)/(tabs)/settings': SettingsScreen,
       '(auth)/recurring-rules/index': RecurringRulesScreen,
       '(auth)/recurring-rules/recurring-rule-form': RecurringRuleFormScreen,
     },
-    { initialUrl },
-  );
-
-/** The element that a screen reader reads when it reaches this text. */
-export const getSpokenElement = (text: string): TElement => {
-  let element: TElement | null = screen.getByText(text).parent;
-  while (element && !element.props.accessible) element = element.parent;
-  if (!element) throw new Error(`"${text}" is not inside a single element`);
-  return element;
-};
+    initialUrl,
+  });
 
 /** Opens the menu of a rule and chooses the option with this text. */
 export const chooseOption = async (description: string, option: string) => {
@@ -89,7 +69,3 @@ export const chooseOption = async (description: string, option: string) => {
 
   fireEvent.press(await screen.findByLabelText(`Actions for ${description}`));
 };
-
-// `renderRouter` turns on the fake timers, so the time moves by hand.
-export const waitForPendingAnswers = () =>
-  act(() => jest.advanceTimersByTimeAsync(50));

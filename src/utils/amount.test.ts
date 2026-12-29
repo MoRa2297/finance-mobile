@@ -1,4 +1,12 @@
-import { amountSchema, formatEuro, parseAmount, toAmountText } from './amount';
+import type { TFunction } from 'i18next';
+
+import {
+  amountAboveZeroSchema,
+  amountSchema,
+  formatEuro,
+  parseAmount,
+  toAmountText,
+} from './amount';
 
 describe('parseAmount', () => {
   it.each([
@@ -43,5 +51,22 @@ describe('amountSchema', () => {
   it('tells an amount that is not valid from an absent one', async () => {
     await expect(schema.validate('1.234')).rejects.toThrow('invalid');
     await expect(schema.validate(undefined)).rejects.toThrow('required');
+  });
+});
+
+describe('amountAboveZeroSchema', () => {
+  const schema = amountAboveZeroSchema(((key: string) => key) as TFunction);
+
+  it.each(['0', '-5', undefined])(
+    'refuses %s as not above zero',
+    async text => {
+      await expect(schema.validate(text)).rejects.toThrow(
+        'validation:amountAboveZero',
+      );
+    },
+  );
+
+  it('accepts the smallest amount', async () => {
+    await expect(schema.isValid('0,01')).resolves.toBe(true);
   });
 });

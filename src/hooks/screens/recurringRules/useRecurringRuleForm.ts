@@ -7,6 +7,7 @@ import { SheetManager } from 'react-native-actions-sheet';
 import { useUpdateRecurringRule } from '@/stores/recurring';
 import type { RecurringRuleWithRelations } from '@/types';
 import { isNotFoundError } from '@/utils/api-error';
+import { getFailureAdviceKey } from '@/utils/failure-advice-key';
 import { pickEndDate } from '@components/sheets/DatePickerSheet/pick-date';
 import {
   buildRecurringRuleFormSchema,
@@ -14,7 +15,6 @@ import {
 } from './recurring-rule-form-schema';
 import { toFormValues, toUpdatePayload } from './recurring-rule-form-values';
 import type { IRecurringRuleFormValues } from './recurring-rule-form-values';
-import { getFailureAdviceKey } from './write-failure-text';
 
 const getSaveFailureAdviceKey = (error: unknown): string =>
   isNotFoundError(error)

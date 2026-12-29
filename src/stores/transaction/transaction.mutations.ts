@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import transactionService from '@/services/transaction.service';
 import { transactionKeys } from './transaction.keys';
+import { budgetKeys } from '@/stores/budget/budget.keys';
 import { recurringKeys } from '@/stores/recurring/recurring.keys';
 import {
   CreateTransactionPayload,
@@ -22,6 +23,7 @@ export const useCreateTransaction = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
       queryClient.invalidateQueries({ queryKey: recurringKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: budgetKeys.lists() });
     },
   });
 };
@@ -61,6 +63,7 @@ export const useUpdateTransaction = () => {
     onSuccess: () => {
       // The edit can move the transaction to the list of another month or account
       queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: budgetKeys.lists() });
     },
   });
 };
@@ -104,6 +107,7 @@ export const useDeleteTransaction = () => {
       queryClient.removeQueries({
         queryKey: transactionKeys.detail(deletedId),
       });
+      queryClient.invalidateQueries({ queryKey: budgetKeys.lists() });
     },
   });
 };
