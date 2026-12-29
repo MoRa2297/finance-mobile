@@ -8,10 +8,16 @@ import { LoadingSpinner } from './LoadingSpinner';
 
 interface ILoadStatusProps {
   state: Exclude<TLoadState, 'ready'>;
+  /** The advice of the state `error`. */
+  failureAdviceKey?: string;
   onRetry: () => void;
 }
 
-export const LoadStatus: FC<ILoadStatusProps> = ({ state, onRetry }) => {
+export const LoadStatus: FC<ILoadStatusProps> = ({
+  state,
+  failureAdviceKey = 'common:checkConnection',
+  onRetry,
+}) => {
   const { t } = useTranslation('common');
 
   if (state === 'loading') {
@@ -37,7 +43,7 @@ export const LoadStatus: FC<ILoadStatusProps> = ({ state, onRetry }) => {
     <EmptyData
       iconName="alert-circle-outline"
       title={t('common:loadError.title')}
-      subtitle={t('common:checkConnection')}
+      subtitle={t(failureAdviceKey)}
       action={{ label: t('common:retry'), onPress: onRetry }}
     />
   );

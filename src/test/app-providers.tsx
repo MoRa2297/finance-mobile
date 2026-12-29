@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-const queryClient = new QueryClient({
+export const testQueryClient = new QueryClient({
   defaultOptions: {
     // As in the app, a screen that opens again shows the data it already has.
     queries: { retry: false, staleTime: Infinity },
@@ -17,12 +17,12 @@ const queryClient = new QueryClient({
 // The timers of the queries keep the test process alive, so they end here.
 afterEach(() => {
   cleanup();
-  queryClient.clear();
+  testQueryClient.clear();
 });
 
 /** The providers that the app gives to its screens. */
 export const AppProviders: FC<PropsWithChildren> = ({ children }) => (
-  <QueryClientProvider client={queryClient}>
+  <QueryClientProvider client={testQueryClient}>
     <SafeAreaProvider
       initialMetrics={{
         frame: { x: 0, y: 0, width: 390, height: 844 },

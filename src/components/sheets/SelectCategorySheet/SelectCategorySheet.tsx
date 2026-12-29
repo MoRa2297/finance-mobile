@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { theme } from '@config/theme';
 import { GLOBAL_BORDER_RADIUS, HORIZONTAL_PADDING } from '@config/constants';
 import { Category } from '@/types';
+import { getSelectableCategories } from '@/utils/selectable-categories';
 import { Icon } from '@components/ui/Icon';
 import { EmptyData } from '@components/common';
 import { useCategories } from '@stores/category';
@@ -69,9 +70,9 @@ export const SelectCategorySheet: FC<SelectCategorySheetProps> = ({
   const { data: categories = [] } = useCategories();
 
   const filteredCategories = useMemo(() => {
-    if (!categories?.length || !payload?.type) return [];
-    return categories.filter(c => c.type === payload.type);
-  }, [categories, payload?.type]);
+    if (!payload) return [];
+    return getSelectableCategories({ categories, ...payload });
+  }, [categories, payload]);
 
   const handleSelect = useCallback(
     (item: Category) => {

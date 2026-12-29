@@ -17,6 +17,24 @@ jest.mock('expo-router', () => ({
 const ACCOUNT = { id: 1, name: 'Checking', startingBalance: 100 };
 
 describe('the screens with a balance', () => {
+  it('hides the amounts of the home when the app hides the money', async () => {
+    useUIStore.setState({ moneyIsVisible: false });
+    installFakeApi(({ url }) =>
+      url === '/transactions' ? { data: [], meta: { total: 0 } } : [ACCOUNT],
+    );
+
+    render(
+      <UiKittenProviders>
+        <AppProviders>
+          <HomeScreen />
+        </AppProviders>
+      </UiKittenProviders>,
+    );
+
+    expect((await screen.findAllByText('--')).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/€/)).toBeNull();
+  });
+
   it.each([
     { name: 'home', Screen: HomeScreen },
     { name: 'account list', Screen: BankAccountsScreen },

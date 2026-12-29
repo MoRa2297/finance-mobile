@@ -1,14 +1,10 @@
+import type { TFunction } from 'i18next';
 import * as Yup from 'yup';
 
 interface IAmountMessages {
   required: string;
   invalid: string;
 }
-
-type TAmountAboveZeroMessages = Pick<IAmountMessages, 'invalid'> & {
-  /** Also for an amount that is missing. */
-  notAboveZero: string;
-};
 
 const AMOUNT_PATTERN = /^-?(\d+([.,]\d{0,2})?|[.,]\d{1,2})$/;
 
@@ -19,9 +15,12 @@ export const parseAmount = (text: string): number => {
   return Number(trimmedText.replace(',', '.'));
 };
 
+export const roundToCents = (amount: number): number =>
+  Number(amount.toFixed(2));
+
 /** The text of a saved amount, rounded to the decimals that a form accepts. */
 export const toAmountText = (amount: number): string =>
-  String(Number(amount.toFixed(2)));
+  String(roundToCents(amount));
 
 export const formatEuro = (amount: number): string =>
   `${amount.toLocaleString('it-IT', {
@@ -29,14 +28,25 @@ export const formatEuro = (amount: number): string =>
     maximumFractionDigits: 2,
   })} €`;
 
+/** For the setting of the app that hides the money. */
+export const formatEuroOrHidden = ({
+  amount,
+  isVisible,
+}: {
+  amount: number;
+  isVisible: boolean;
+}): string => (isVisible ? formatEuro(amount) : '--');
+
 export const amountSchema = (messages: IAmountMessages) =>
   Yup.number()
     .transform((_value, originalValue) => parseAmount(String(originalValue)))
     .typeError(messages.invalid)
     .required(messages.required);
 
-export const amountAboveZeroSchema = ({
-  notAboveZero,
-  invalid,
-}: TAmountAboveZeroMessages) =>
-  amountSchema({ required: notAboveZero, invalid }).moreThan(0, notAboveZero);
+export const amountAboveZeroSchema = (t: TFunction) => {
+  const notAboveZero = t('validation:amountAboveZero');
+  return amountSchema({
+    required: notAboveZero,
+    invalid: t('validation:amount'),
+  }).moreThan(0, notAboveZero);
+};

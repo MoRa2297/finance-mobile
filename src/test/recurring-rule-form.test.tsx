@@ -5,12 +5,11 @@ import { buildBankAccount, buildRule } from './build-recurring-rule';
 import { FakeApiFailure, holdAnswer } from './fake-api';
 import {
   chooseOption,
-  getSpokenElement,
   LIST_URL,
   openScreenAt,
   serveRules,
-  waitForPendingAnswers,
 } from './recurring-rules-app';
+import { getSpokenElement, waitForPendingAnswers } from './render-app';
 
 const RENT = buildRule({ id: 1, description: 'Rent' });
 const GYM = buildRule({ id: 2, description: 'Gym' });
@@ -127,6 +126,7 @@ describe('the form of a recurring rule', () => {
     });
     openScreenAt(RENT_FORM_URL);
     const retryButton = await screen.findByText('Retry');
+    expect(screen.getByText('Try again later.')).toBeTruthy();
     expect(screen.queryByText('Save')).toBeNull();
     serveRules([RENT]);
 

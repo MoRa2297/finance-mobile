@@ -34,12 +34,7 @@
       "subtitle": "È già stata eliminata."
     }
   },
-  "closeAlert": "Capito",
-  "outdatedList": {
-    "title": "Lista non aggiornata"
-  },
   "form": {
-    "amount": "Importo, in euro",
     "description": "Descrizione",
     "category": "Categoria",
     "endDate": "Data di fine",
@@ -57,7 +52,6 @@
     },
     "errors": {
       "description": "Scrivi una descrizione.",
-      "category": "Scegli una categoria.",
       "endDate": "La data di fine non può venire prima dell'inizio."
     },
     "notSaved": "Ricorrenza non salvata",

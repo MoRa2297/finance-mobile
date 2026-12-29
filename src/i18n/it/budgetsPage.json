@@ -1,0 +1,37 @@
+{
+  "headerTitle": "Budget",
+  "newBudget": "Nuovo budget",
+  "spentOfLimit": "Spesi {{spent}} su {{limit}}",
+  "remaining": "Restano {{difference}}",
+  "overLimit": "Limite superato di {{difference}}",
+  "empty": {
+    "title": "Nessun budget",
+    "subtitle": "Per crearne uno, scegli una categoria di spesa e quanto vuoi spendere al massimo ogni mese.",
+    "action": "Crea un budget"
+  },
+  "form": {
+    "editTitle": "Budget {{category}}",
+    "category": "Categoria",
+    "noExpenseCategories": "Non ci sono categorie di spesa. Prima creane una.",
+    "allCategoriesHaveBudget": "Tutte le tue categorie di spesa hanno già un budget.",
+    "notCreated": "Il budget non è stato creato",
+    "notChanged": "Il budget non è stato modificato",
+    "failure": {
+      "noAnswer": {
+        "title": "Nessuna risposta",
+        "reason": "Il budget potrebbe essere stato salvato. Controlla la connessione, poi guarda la lista prima di riprovare."
+      },
+      "hasBudget": "Questa categoria ha già un budget. Puoi modificarlo dalla lista.",
+      "categoryDeleted": "Questa categoria non esiste più.",
+      "budgetDeleted": "Questo budget non esiste più. Torna alla lista."
+    },
+    "categoriesNotUpToDate": "Le categorie non sono aggiornate. Torna indietro, poi riapri questa pagina."
+  },
+  "deletion": {
+    "button": "Elimina budget",
+    "title": "Eliminare il budget “{{category}}”?",
+    "subtitle": "Non vedrai più quanto ti resta per questa categoria.",
+    "failed": "Il budget non è stato eliminato. {{advice}}",
+    "noAnswer": "Non è arrivata nessuna risposta: il budget potrebbe essere stato eliminato. Controlla la connessione, poi riprova."
+  }
+}

@@ -22,9 +22,6 @@
   "repeatPlaceholder": "Repeat",
   "notePlaceholder": "Note...",
   "alertTitle": "Warning",
-  "errors": {
-    "moneyRequired": "Enter an amount greater than zero, for example 12.50"
-  },
   "alertBankIDError": "Error, account is required",
   "alertCategoryIDError": "Error, category is required",
   "alertMoneyError": "Error, amount is required",

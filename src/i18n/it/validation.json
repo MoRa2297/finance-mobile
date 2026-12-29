@@ -6,5 +6,7 @@
   "uppercaseLetter": "Deve esserci almeno una lettera maiuscola",
   "symbol": "Deve esserci almeno un simbolo",
   "number": "Deve esserci almeno un numero",
-  "amount": "Inserisci un importo con due decimali al massimo, per esempio 12,50"
+  "amount": "Scrivi solo il numero, con due decimali al massimo e senza il separatore delle migliaia, per esempio 1250,50.",
+  "amountAboveZero": "Inserisci un importo maggiore di zero, per esempio 12,50.",
+  "categoryRequired": "Scegli una categoria."
 }

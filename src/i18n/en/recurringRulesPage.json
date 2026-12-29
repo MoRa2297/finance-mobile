@@ -34,12 +34,7 @@
       "subtitle": "It was already deleted."
     }
   },
-  "closeAlert": "Got it",
-  "outdatedList": {
-    "title": "The list is not up to date"
-  },
   "form": {
-    "amount": "Amount, in euros",
     "description": "Description",
     "category": "Category",
     "endDate": "End date",
@@ -57,7 +52,6 @@
     },
     "errors": {
       "description": "Enter a description.",
-      "category": "Choose a category.",
       "endDate": "The end date cannot be before the start."
     },
     "notSaved": "The recurring item was not saved",

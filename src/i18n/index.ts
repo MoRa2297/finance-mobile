@@ -37,6 +37,9 @@ import transactionEn from './en/transactionPage.json';
 import recurringRulesIt from './it/recurringRulesPage.json';
 import recurringRulesEn from './en/recurringRulesPage.json';
 
+import budgetsIt from './it/budgetsPage.json';
+import budgetsEn from './en/budgetsPage.json';
+
 import validationEn from './en/validation.json';
 import validationIt from './it/validation.json';
 
@@ -61,6 +64,7 @@ const i18nResources = {
     profilePage: profilePageIt,
     transactionPage: transactionIt,
     recurringRulesPage: recurringRulesIt,
+    budgetsPage: budgetsIt,
     validation: validationIt,
   },
   en: {
@@ -76,6 +80,7 @@ const i18nResources = {
     profilePage: profilePageEn,
     transactionPage: transactionEn,
     recurringRulesPage: recurringRulesEn,
+    budgetsPage: budgetsEn,
     validation: validationEn,
   },
 };
@@ -134,6 +139,7 @@ i18next
       'bankCardsPage',
       'transactionPage',
       'recurringRulesPage',
+      'budgetsPage',
       'profilePage',
     ],
     // TODO compatibilityJSON: 'v3',

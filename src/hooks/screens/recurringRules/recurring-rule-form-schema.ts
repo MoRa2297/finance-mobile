@@ -28,15 +28,12 @@ export const buildRecurringRuleFormSchema = ({
   const categorySchema = Yup.object().nullable();
 
   return Yup.object({
-    amount: amountAboveZeroSchema({
-      notAboveZero: t('transactionPage:errors.moneyRequired'),
-      invalid: t('validation:amount'),
-    }),
+    amount: amountAboveZeroSchema(t),
     description: Yup.string()
       .trim()
       .required(t('recurringRulesPage:form.errors.description')),
     category: hasCategoryField
-      ? categorySchema.required(t('recurringRulesPage:form.errors.category'))
+      ? categorySchema.required(t('validation:categoryRequired'))
       : categorySchema,
     endDate: Yup.string()
       .nullable()

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { HORIZONTAL_PADDING } from '@/config/constants';
 import { theme } from '@/config/theme';
 import type { RecurringRuleWithRelations } from '@/types';
-import { EmptyData } from '@components/common';
+import { EmptyData, OutdatedListNotice } from '@components/common';
 import { RecurringRuleCard } from '../RecurringRuleCard';
 
 interface IRecurringRuleListProps {
@@ -18,6 +18,7 @@ interface IRecurringRuleListProps {
   bottomPadding: number;
   areRowsDisabled: boolean;
   shouldShowOutdatedNotice: boolean;
+  loadFailureAdviceKey: string;
   isRefetching: boolean;
   onRulePress: (rule: RecurringRuleWithRelations) => void;
   onOptionsPress: (rule: RecurringRuleWithRelations) => void;
@@ -34,12 +35,13 @@ export const RecurringRuleList: FC<IRecurringRuleListProps> = ({
   bottomPadding,
   areRowsDisabled,
   shouldShowOutdatedNotice,
+  loadFailureAdviceKey,
   isRefetching,
   onRulePress,
   onOptionsPress,
   onRetry,
 }) => {
-  const { t } = useTranslation(['recurringRulesPage', 'common']);
+  const { t } = useTranslation('recurringRulesPage');
 
   const emptySubtitle = isShowingActiveRules
     ? t('empty.activeSubtitle')
@@ -62,15 +64,10 @@ export const RecurringRuleList: FC<IRecurringRuleListProps> = ({
       ListHeaderComponent={
         <>
           {shouldShowOutdatedNotice && (
-            <EmptyData
-              variant="inline"
-              title={t('outdatedList.title')}
-              subtitle={t('common:checkConnection')}
-              action={{
-                label: t('common:retry'),
-                onPress: onRetry,
-                isLoading: isRefetching,
-              }}
+            <OutdatedListNotice
+              failureAdviceKey={loadFailureAdviceKey}
+              isRetrying={isRefetching}
+              onRetry={onRetry}
             />
           )}
           {hasRulesBeyondLimit && (

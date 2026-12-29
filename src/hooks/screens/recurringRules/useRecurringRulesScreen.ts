@@ -10,9 +10,12 @@ import { useUIStore } from '@/stores';
 import { useRecurringRules, useUpdateRecurringRule } from '@/stores/recurring';
 import type { RecurringRuleWithRelations } from '@/types';
 import { isNotFoundError } from '@/utils/api-error';
-import { getLoadState } from '@/utils/load-state';
+import {
+  getFailureAdviceKey,
+  getLoadFailureAdviceKey,
+} from '@/utils/failure-advice-key';
+import { getListLoadState, isShowingOldData } from '@/utils/load-state';
 import { useRecurringRuleDeletion } from './useRecurringRuleDeletion';
-import { getFailureAdviceKey } from './write-failure-text';
 
 const ACTIVE_TAB = 'active';
 const PAUSED_TAB = 'paused';
@@ -59,18 +62,15 @@ export const useRecurringRulesScreen = () => {
   const isWriting = updateRule.isPending || isDeleting;
   const updateFailure =
     updateRule.error && getUpdateFailureKeys(updateRule.error);
-  // Without a network the refetch waits, and gives no error.
-  const isListOutdated = rulesQuery.isRefetchError || rulesQuery.isPaused;
   // One message at a time: an open window comes first.
   const shouldShowOutdatedNotice =
-    isListOutdated && !updateFailure && !ruleToDelete;
+    isShowingOldData(rulesQuery) && !updateFailure && !ruleToDelete;
 
-  const isRefetching = rulesQuery.isRefetching;
-  // An empty list can be old: during its refetch it cannot say that it is empty.
-  const isRefetchingEmptyList = isRefetching && rules.length === 0;
-  const loadState = isRefetchingEmptyList
-    ? 'loading'
-    : getLoadState([rulesQuery]);
+  const loadState = getListLoadState({
+    query: rulesQuery,
+    isEmpty: rules.length === 0,
+  });
+  const loadFailureAdviceKey = getLoadFailureAdviceKey(rulesQuery);
 
   const handleTabChange = (tab: string) => setSelectedTab(tab);
   const handleRetry = () => rulesQuery.refetch();
@@ -129,6 +129,7 @@ export const useRecurringRulesScreen = () => {
     ruleCountInTab,
     hasRulesBeyondLimit,
     loadState,
+    loadFailureAdviceKey,
     bottomTabHeight,
     ruleToDelete,
     deleteFailureAdviceKey,
@@ -136,7 +137,7 @@ export const useRecurringRulesScreen = () => {
     updateFailure,
     isWriting,
     shouldShowOutdatedNotice,
-    isRefetching,
+    isRefetching: rulesQuery.isRefetching,
     handleTabChange,
     handleRetry,
     handleOpenForm,

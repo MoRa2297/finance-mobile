@@ -7,6 +7,9 @@ const getStatusCode = (error: unknown): number | undefined => {
 export const isNotFoundError = (error: unknown): boolean =>
   getStatusCode(error) === 404;
 
+export const isConflictError = (error: unknown): boolean =>
+  getStatusCode(error) === 409;
+
 /** `api-client` gives a status code to each error that the server answered. */
 export const isUnansweredError = (error: unknown): boolean =>
   getStatusCode(error) === undefined;

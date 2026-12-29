@@ -22,9 +22,6 @@
   "repeatPlaceholder": "Ripeti",
   "notePlaceholder": "Nota...",
   "alertTitle": "Attenzione",
-  "errors": {
-    "moneyRequired": "Inserisci un importo maggiore di zero, per esempio 12,50"
-  },
   "alertBankIDError": "Errore, conto obbligatorio",
   "alertCategoryIDError": "Errore, categoria obbligatoria",
   "alertMoneyError": "Errore, cifra obbligatoria",

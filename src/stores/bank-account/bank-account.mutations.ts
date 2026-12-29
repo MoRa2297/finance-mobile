@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import bankAccountService from '@/services/bank-account.service';
 import { bankAccountKeys } from './bank-account.keys';
+import { budgetKeys } from '@/stores/budget/budget.keys';
 import { recurringKeys } from '@/stores/recurring/recurring.keys';
 import { transactionKeys } from '@/stores/transaction/transaction.keys';
 import { BankAccount, EditBankAccount } from '@/types';
@@ -66,9 +67,9 @@ export const useDeleteBankAccount = () => {
       queryClient.removeQueries({
         queryKey: bankAccountKeys.detail(deletedId),
       });
-      // Invalidate transactions — they may reference this account
       queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
       queryClient.invalidateQueries({ queryKey: recurringKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: budgetKeys.lists() });
     },
   });
 };

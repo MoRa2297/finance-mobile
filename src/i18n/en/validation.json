@@ -6,5 +6,7 @@
   "uppercaseLetter": "Must contain at least one uppercase letter",
   "symbol": "Must contain at least one symbol",
   "number": "Must contain at least one number",
-  "amount": "Enter an amount with two decimals at most, for example 12.50"
+  "amount": "Write only the number, with two decimals at most and no thousands separator, for example 1250.50.",
+  "amountAboveZero": "Enter an amount greater than zero, for example 12.50.",
+  "categoryRequired": "Choose a category."
 }

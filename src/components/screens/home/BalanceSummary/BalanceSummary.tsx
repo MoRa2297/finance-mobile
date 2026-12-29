@@ -4,9 +4,10 @@ import { Text } from '@ui-kitten/components';
 import { useTranslation } from 'react-i18next';
 
 import { theme } from '@/config/theme';
+import { formatEuroOrHidden } from '@/utils/amount';
 
 import { SpecificPrice } from '../SpecificPrice';
-import { BalanceData, formatMoney } from './BalanceSummary.helpers';
+import { BalanceData } from './BalanceSummary.helpers';
 
 interface BalanceSummaryProps {
   balance: BalanceData;
@@ -25,7 +26,10 @@ export const BalanceSummary: React.FC<BalanceSummaryProps> = ({
       <View style={styles.accountBalanceContainer}>
         <Text style={styles.smallText}>{t('homePage:accountBalance')}</Text>
         <Text style={styles.bigText}>
-          {formatMoney(balance.totalResidue, moneyIsVisible)}
+          {formatEuroOrHidden({
+            amount: balance.totalResidue,
+            isVisible: moneyIsVisible,
+          })}
         </Text>
       </View>
 
@@ -33,14 +37,20 @@ export const BalanceSummary: React.FC<BalanceSummaryProps> = ({
       <View style={styles.amountContainer}>
         <SpecificPrice
           title={t('homePage:incomesMiniTitle')}
-          amount={formatMoney(balance.totalIncome, moneyIsVisible)}
+          amount={formatEuroOrHidden({
+            amount: balance.totalIncome,
+            isVisible: moneyIsVisible,
+          })}
           amountColor={theme.colors.green}
           iconName="arrow-circle-down"
           iconColor={theme.colors.green}
         />
         <SpecificPrice
           title={t('homePage:expensesMiniTitle')}
-          amount={formatMoney(balance.totalExpense, moneyIsVisible)}
+          amount={formatEuroOrHidden({
+            amount: balance.totalExpense,
+            isVisible: moneyIsVisible,
+          })}
           amountColor={theme.colors.red}
           iconName="arrow-circle-up"
           iconColor={theme.colors.red}

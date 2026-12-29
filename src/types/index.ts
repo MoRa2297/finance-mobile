@@ -5,6 +5,7 @@ export type {
   EditBankAccount,
 } from './BankAccount';
 export type { BankCard, EditBankCard, CardType } from './BankCard';
+export type { IBudget } from './Budget';
 export type {
   Category,
   CategoryIcon,

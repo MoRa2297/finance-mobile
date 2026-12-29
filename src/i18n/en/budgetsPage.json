@@ -1,0 +1,37 @@
+{
+  "headerTitle": "Budgets",
+  "newBudget": "New budget",
+  "spentOfLimit": "Spent {{spent}} of {{limit}}",
+  "remaining": "{{difference}} left",
+  "overLimit": "Over the limit by {{difference}}",
+  "empty": {
+    "title": "No budgets",
+    "subtitle": "To create one, choose an expense category and the most you want to spend on it each month.",
+    "action": "Create a budget"
+  },
+  "form": {
+    "editTitle": "{{category}} budget",
+    "category": "Category",
+    "noExpenseCategories": "There are no expense categories. Create one first.",
+    "allCategoriesHaveBudget": "All your expense categories already have a budget.",
+    "notCreated": "The budget was not created",
+    "notChanged": "The budget was not changed",
+    "failure": {
+      "noAnswer": {
+        "title": "No answer arrived",
+        "reason": "The budget may have been saved. Check your connection, then look at the list before you try again."
+      },
+      "hasBudget": "This category already has a budget. You can change it from the list.",
+      "categoryDeleted": "This category no longer exists.",
+      "budgetDeleted": "This budget no longer exists. Go back to the list."
+    },
+    "categoriesNotUpToDate": "The categories are not up to date. Go back, then open this page again."
+  },
+  "deletion": {
+    "button": "Delete budget",
+    "title": "Delete the “{{category}}” budget?",
+    "subtitle": "You will no longer see how much you have left for this category.",
+    "failed": "The budget was not deleted. {{advice}}",
+    "noAnswer": "No answer arrived, so the budget may have been deleted. Check your connection, then try again."
+  }
+}
